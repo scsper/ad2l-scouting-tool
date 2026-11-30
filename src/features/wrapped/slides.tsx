@@ -15,6 +15,13 @@ import {
 
 const { totals } = WRAPPED
 
+// Widened to `number` so the wording isn't pinned to today's count by the
+// literal types `as const` gives the data.
+const titleCount: number = WRAPPED.titles.length
+const trophies = `${["No", "One", "Two", "Three"][titleCount] ?? String(titleCount)} ${
+  titleCount === 1 ? "trophy" : "trophies"
+}`
+
 const Cover = () => (
   <SlideFrame
     background="linear-gradient(160deg, #06122b 0%, #0b2a6b 55%, #1238ff 100%)"
@@ -53,7 +60,7 @@ const Cover = () => (
       className="wr-rise text-base font-semibold opacity-90"
       style={delay(0.8)}
     >
-      {String(totals.games)} league games. Three seasons. One trophy.
+      {String(totals.games)} league games. Three seasons. {trophies}.
       <span className="block mt-2 text-sm font-medium opacity-75">
         Tap or press → to start
       </span>
@@ -144,7 +151,10 @@ const Record = () => {
               style={delay(0.55 + i * 0.15)}
             >
               <div className="flex justify-between text-sm font-bold">
-                <span>{s.label}</span>
+                <span>
+                  {s.label}
+                  {s.title && " 🏆"}
+                </span>
                 <span>
                   {record(s.wins, s.losses)} · {winRate(s.wins, s.losses)}
                 </span>
@@ -663,23 +673,54 @@ const NeverPlayed = () => {
   )
 }
 
-const Playoffs = () => (
+type Series = {
+  stage: string
+  opponent: string
+  date: string
+  games: readonly boolean[]
+  forfeit: boolean
+}
+
+const isFinal = (s: Series) => s.stage.endsWith("inal")
+
+const PlayoffRun = ({
+  season,
+  heading,
+  sub,
+  background,
+  series,
+}: {
+  season: string
+  heading: string
+  sub?: string
+  background: string
+  series: readonly Series[]
+}) => (
   <SlideFrame
-    background="linear-gradient(170deg, #1238ff 0%, #06122b 100%)"
+    background={background}
     color="#ffffff"
+    className="justify-center-safe"
   >
-    <Kicker>S48 playoffs</Kicker>
+    <Kicker>{season} playoffs</Kicker>
     <h2
       className="wr-rise mt-3 text-4xl [@media(max-height:720px)]:text-3xl font-black tracking-tight leading-tight"
       style={delay(0.1)}
     >
-      Lost round 1. Then won four series in a row.
+      {heading}
     </h2>
+    {sub && (
+      <p
+        className="wr-rise mt-2 text-lg font-semibold text-white/80"
+        style={delay(0.2)}
+      >
+        {sub}
+      </p>
+    )}
     <ol className="mt-7 [@media(max-height:720px)]:mt-4 flex flex-col gap-3 [@media(max-height:720px)]:gap-2">
-      {WRAPPED.playoffs.map((s, i) => {
+      {series.map((s, i) => {
         const wins = s.games.filter(Boolean).length
         const losses = s.games.length - wins
-        const final = s.stage === "Grand final"
+        const final = isFinal(s)
         return (
           <li
             key={`${s.stage}-${s.date}`}
@@ -691,33 +732,39 @@ const Playoffs = () => (
                 {s.stage} · {s.date}
               </p>
               <p className="text-xl font-black tabular-nums">
-                {record(wins, losses)}
+                {s.forfeit ? "W" : record(wins, losses)}
               </p>
             </div>
             <div className="flex items-center justify-between gap-2">
               <p className="min-w-0 font-bold leading-tight">vs {s.opponent}</p>
-              <span
-                className="flex shrink-0 gap-1"
-                aria-label={s.games.map(w => (w ? "W" : "L")).join(" ")}
-              >
-                {s.games.map((w, g) => (
-                  <span
-                    key={g}
-                    aria-hidden="true"
-                    className={`grid h-5 w-5 place-items-center rounded text-[10px] font-black ${
-                      w
-                        ? final
-                          ? "bg-[#0f1a00] text-[#c6f432]"
-                          : "bg-[#c6f432] text-[#0f1a00]"
-                        : final
-                          ? "bg-[#0f1a00]/20"
-                          : "bg-white/20"
-                    }`}
-                  >
-                    {w ? "W" : "L"}
-                  </span>
-                ))}
-              </span>
+              {s.forfeit ? (
+                <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider opacity-75">
+                  By forfeit
+                </span>
+              ) : (
+                <span
+                  className="flex shrink-0 gap-1"
+                  aria-label={s.games.map(w => (w ? "W" : "L")).join(" ")}
+                >
+                  {s.games.map((w, g) => (
+                    <span
+                      key={g}
+                      aria-hidden="true"
+                      className={`grid h-5 w-5 place-items-center rounded text-[10px] font-black ${
+                        w
+                          ? final
+                            ? "bg-[#0f1a00] text-[#c6f432]"
+                            : "bg-[#c6f432] text-[#0f1a00]"
+                          : final
+                            ? "bg-[#0f1a00]/20"
+                            : "bg-white/20"
+                      }`}
+                    >
+                      {w ? "W" : "L"}
+                    </span>
+                  ))}
+                </span>
+              )}
             </div>
           </li>
         )
@@ -726,12 +773,37 @@ const Playoffs = () => (
   </SlideFrame>
 )
 
+const S47Playoffs = () => {
+  const played = WRAPPED.playoffs.S47.flatMap(s => s.games)
+  const wins = played.filter(Boolean).length
+  return (
+    <PlayoffRun
+      season="S47"
+      heading="Didn't drop a game."
+      sub={`A forfeit, then ${record(wins, played.length - wins)} in games — and the S47 Challenger title.`}
+      background="linear-gradient(170deg, #0f766e 0%, #042f2e 100%)"
+      series={WRAPPED.playoffs.S47}
+    />
+  )
+}
+
+const S48Playoffs = () => (
+  <PlayoffRun
+    season="S48"
+    heading="Lost round 1. Then won four series in a row."
+    background="linear-gradient(170deg, #1238ff 0%, #06122b 100%)"
+    series={WRAPPED.playoffs.S48}
+  />
+)
+
 const CONFETTI = ["#1238ff", "#ff3b6b", "#ffffff", "#00c48c", "#7b2cff"]
 
 const Champions = () => {
-  const final = WRAPPED.playoffs[WRAPPED.playoffs.length - 1]
+  const { S48 } = WRAPPED.playoffs
+  const final = S48[S48.length - 1]
   const downBy = final.games.findIndex(Boolean)
   const wonAfter = final.games.length - downBy
+  const seasons = WRAPPED.titles.map(t => t.slice(1)).join(" & ")
   return (
     <SlideFrame
       background="linear-gradient(165deg, #ffe14d 0%, #ffb300 55%, #ff7a1a 100%)"
@@ -752,17 +824,20 @@ const Champions = () => {
         />
       ))}
       <p className="wr-rise text-xl font-bold" style={delay(0.1)}>
-        Down 0–{String(downBy)} in the grand final vs {final.opponent}.
+        Down 0–{String(downBy)} in the S48 grand final vs {final.opponent}.
       </p>
       <p className="wr-rise mt-2 text-xl font-bold" style={delay(0.5)}>
         Won the next {wonAfter === 3 ? "three" : String(wonAfter)}.
       </p>
       <div className="wr-pop mt-10" style={delay(0.9)}>
-        <p className="text-7xl" aria-hidden="true">
-          🏆
+        <p className="text-6xl tracking-widest" aria-hidden="true">
+          {"🏆".repeat(WRAPPED.titles.length)}
         </p>
         <p className="mt-4 text-sm font-black uppercase tracking-[0.3em]">
-          AD2L Season 48
+          AD2L Seasons {seasons}
+        </p>
+        <p className="mt-3 text-3xl font-black italic tracking-tight">
+          Back-to-back
         </p>
         <h2 className="font-black leading-[0.9] tracking-tighter text-[clamp(48px,15vw,76px)]">
           Challenger
@@ -803,7 +878,7 @@ const Summary = ({ onReplay }: { onReplay: () => void }) => {
     ["Top hero", hero(topHero.hero).name],
     ["Most banned", hero(topBan.hero).name],
     ["First pick", WRAPPED.firstPicks.topPlayer.name],
-    ["S48", "Champions"],
+    ["Challenger titles", WRAPPED.titles.join(" & ")],
   ]
 
   return (
@@ -875,7 +950,8 @@ export const SLIDES: {
   { label: "First picks", render: () => <FirstPicks /> },
   { label: "Heroes contested", render: () => <Universe /> },
   { label: "Banned, never played", render: () => <NeverPlayed /> },
-  { label: "S48 playoffs", render: () => <Playoffs /> },
+  { label: "S47 playoffs", render: () => <S47Playoffs /> },
+  { label: "S48 playoffs", render: () => <S48Playoffs /> },
   { label: "Champions", render: () => <Champions /> },
   { label: "Summary", render: props => <Summary {...props} /> },
 ]
