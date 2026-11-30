@@ -1168,7 +1168,8 @@ const FightList = ({
           <span className="shrink-0 font-black tabular-nums">
             {r.value}
             {r.note && (
-              <span className="ml-1 text-[10px] font-bold text-white/60">
+              <span className="text-[10px] font-bold text-white/60">
+                {" "}
                 {r.note}
               </span>
             )}
