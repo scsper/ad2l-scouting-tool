@@ -9,6 +9,10 @@
  * their latest name. Two S46 games against BUTCUM have no BUTCUM bans at the
  * source and one S47 game was All Pick, which is why bans cover
  * 66 games rather than 69.
+ *
+ * The titles are the one thing the database cannot say: they come from the
+ * AD2L playon brackets (Challenger champions in S47 and S48). S47's first
+ * playoff series was a 9 to 5 Guys forfeit, so it carries no games.
  */
 
 export const WRAPPED = {
@@ -27,16 +31,19 @@ export const WRAPPED = {
       label: "S46",
       wins: 14,
       losses: 7,
+      title: false,
     },
     {
       label: "S47",
       wins: 13,
       losses: 5,
+      title: true,
     },
     {
       label: "S48",
       wins: 21,
       losses: 9,
+      title: true,
     },
   ],
   fastestWin: {
@@ -364,38 +371,69 @@ export const WRAPPED = {
     wins: 6,
     losses: 3,
   },
-  playoffs: [
-    {
-      stage: "Round 1",
-      opponent: "Get Ganked Challenger 2",
-      date: "Oct 22",
-      games: [true, false, false],
-    },
-    {
-      stage: "Lower bracket",
-      opponent: "Castaway Baes",
-      date: "Oct 29",
-      games: [true, true],
-    },
-    {
-      stage: "Lower bracket",
-      opponent: "Curio Curators",
-      date: "Nov 5",
-      games: [false, true, true],
-    },
-    {
-      stage: "Lower bracket",
-      opponent: "Get Ganked Challenger 2",
-      date: "Nov 12",
-      games: [false, true, true],
-    },
-    {
-      stage: "Grand final",
-      opponent: "Disinformation Campaign",
-      date: "Nov 22",
-      games: [false, false, true, true, true],
-    },
-  ],
+  titles: ["S47", "S48"],
+  playoffs: {
+    S47: [
+      {
+        stage: "Round 1",
+        opponent: "9 to 5 Guys",
+        date: "Jul 2",
+        games: [],
+        forfeit: true,
+      },
+      {
+        stage: "Round 2",
+        opponent: "Savage Sabres",
+        date: "Jul 16",
+        games: [true, true],
+        forfeit: false,
+      },
+      {
+        stage: "Final",
+        opponent: "Random Gaming",
+        date: "Jul 30",
+        games: [true, true],
+        forfeit: false,
+      },
+    ],
+    S48: [
+      {
+        stage: "Round 1",
+        opponent: "Get Ganked Challenger 2",
+        date: "Oct 22",
+        games: [true, false, false],
+        forfeit: false,
+      },
+      {
+        stage: "Lower bracket",
+        opponent: "Castaway Baes",
+        date: "Oct 29",
+        games: [true, true],
+        forfeit: false,
+      },
+      {
+        stage: "Lower bracket",
+        opponent: "Curio Curators",
+        date: "Nov 5",
+        games: [false, true, true],
+        forfeit: false,
+      },
+      {
+        stage: "Lower bracket",
+        opponent: "Get Ganked Challenger 2",
+        date: "Nov 12",
+        games: [false, true, true],
+        forfeit: false,
+      },
+      {
+        stage: "Grand final",
+        opponent: "Disinformation Campaign",
+        date: "Nov 22",
+        games: [false, false, true, true, true],
+        forfeit: false,
+      },
+    ],
+  },
   heroes: {
     "2": {
       name: "Axe",

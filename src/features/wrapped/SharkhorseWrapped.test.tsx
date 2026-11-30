@@ -119,11 +119,18 @@ describe("sharkhorse-wrapped-data", () => {
     )
   })
 
-  it("ends on a grand final the team won", () => {
-    const final = WRAPPED.playoffs[WRAPPED.playoffs.length - 1]
-    const wins = final.games.filter(Boolean).length
-    expect(final.stage).toBe("Grand final")
-    expect(wins).toBeGreaterThan(final.games.length - wins)
+  it("ends every title run on a final the team won", () => {
+    const flagged = WRAPPED.seasons.filter(s => s.title).map(s => s.label)
+    expect(flagged).toEqual(WRAPPED.titles)
+
+    for (const season of WRAPPED.titles) {
+      const run: readonly { stage: string; games: readonly boolean[] }[] =
+        WRAPPED.playoffs[season]
+      const final = run[run.length - 1]
+      const wins = final.games.filter(Boolean).length
+      expect(final.stage).toMatch(/final$/i)
+      expect(wins).toBeGreaterThan(final.games.length - wins)
+    }
   })
 
   it("has art for every hero a slide names", () => {
