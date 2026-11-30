@@ -136,6 +136,18 @@ describe("SharkhorseWrapped", () => {
     expect(duos.closest("tr")).toHaveTextContent(/651.*2,227/)
   })
 
+  it("tells Blackacre's comeback over Wraith King", async () => {
+    const n = SLIDES.findIndex(s => s.label === "Death is my bitch") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
+    const slide = await findSlide("Death is my bitch", n)
+    expect(
+      within(slide).getByRole("heading", { name: "Death is my bitch" }),
+    ).toBeInTheDocument()
+    expect(within(slide).getByAltText("Wraith King")).toBeInTheDocument()
+    expect(slide).toHaveTextContent("28 of 30 games on the offlane, 19–9")
+    expect(slide).toHaveTextContent("Underlord in the game-5 decider")
+  })
+
   it("falls back to the first card for a slide that doesn't exist", async () => {
     renderAt("/wrapped/sharkhorse?slide=99")
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
