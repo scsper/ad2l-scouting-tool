@@ -149,6 +149,22 @@ describe("SharkhorseWrapped", () => {
     expect(slide).toHaveTextContent("Underlord in the game-5 decider")
   })
 
+  it("tells the tornado game with its sub lineup and the sorry-Marosos", async () => {
+    const n = SLIDES.findIndex(s => s.label === "The weirdest game") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
+    const slide = await findSlide("The weirdest game", n)
+    expect(slide).toHaveTextContent("tornado")
+    const lineup = within(slide).getAllByRole("listitem")
+    expect(lineup).toHaveLength(5)
+    expect(slide).toHaveTextContent("FishC Wraith KingOfflane → Mid")
+    expect(slide).toHaveTextContent("MrPiffles LionSub, in at Pos 4")
+    expect(slide).toHaveTextContent(
+      "MrPiffles is 1–0: the best win rate on Sharkhorse",
+    )
+    expect(slide).toHaveTextContent("Alca is 1–0 on Dawnbreaker")
+    expect(within(slide).getAllByText("Sorry, Maroso!")).toHaveLength(2)
+  })
+
   it("falls back to the first card for a slide that doesn't exist", async () => {
     renderAt("/wrapped/sharkhorse?slide=99")
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
@@ -220,6 +236,16 @@ describe("sharkhorse-wrapped-data", () => {
       expect(row.allTime.games).toBeGreaterThanOrEqual(row.y2026.games)
       expect(row.y2026.wins).toBeLessThanOrEqual(row.y2026.games)
     }
+  })
+
+  it("backs the weirdest-game copy", () => {
+    const { won, sub, dawnbreaker } = WRAPPED.weirdestGame
+    // The card says "We won" and makes both sorry-Maroso claims outright.
+    expect(won).toBe(true)
+    expect(sub.bestWinRate).toBe(true)
+    const rate = (r: { wins: number; losses: number }) =>
+      r.wins / (r.wins + r.losses)
+    expect(rate(dawnbreaker.alca)).toBeGreaterThan(rate(dawnbreaker.maroso))
   })
 
   it("has art for every hero a slide names", () => {
