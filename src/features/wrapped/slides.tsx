@@ -921,6 +921,100 @@ const CampsStacked = () => {
   )
 }
 
+type RecordHolder = {
+  name: string
+  hero: number
+  kda: string
+  opponent: string
+  season: string
+  won: boolean
+}
+
+const RECORDS: readonly {
+  key: string
+  label: string
+  value: number
+  holders: readonly RecordHolder[]
+}[] = WRAPPED.records
+
+const recordValue = (key: string, value: number) =>
+  key === "kda" ? value.toFixed(1) : value.toLocaleString("en-US")
+
+const RecordBook = () => {
+  const held = new Map<string, number>()
+  for (const r of RECORDS) {
+    for (const h of r.holders) held.set(h.name, (held.get(h.name) ?? 0) + 1)
+  }
+  const [leader, count] = [...held].sort((a, b) => b[1] - a[1])[0]
+  return (
+    <SlideFrame
+      background="linear-gradient(170deg, #312e81 0%, #0f0a2e 100%)"
+      color="#ffffff"
+      blobs={[{ color: "#c6f43222", size: 200, top: "-80px", right: "-80px" }]}
+      className="justify-center-safe"
+    >
+      <Kicker>Record book</Kicker>
+      <h2
+        className="wr-rise mt-2 text-3xl font-black tracking-tight"
+        style={delay(0.1)}
+      >
+        Single-game bests
+      </h2>
+      <p
+        className="wr-rise text-sm font-semibold text-white/75"
+        style={delay(0.2)}
+      >
+        {leader} holds {String(count)} of the {String(RECORDS.length)}.
+      </p>
+      <ol className="mt-4 flex flex-col gap-2.5 [@media(max-height:720px)]:mt-3 [@media(max-height:720px)]:gap-1.5">
+        {RECORDS.map((r, i) => (
+          <li
+            key={r.key}
+            className="wr-rise flex items-center gap-3"
+            style={delay(0.3 + i * 0.07)}
+          >
+            <div className="flex shrink-0 flex-col gap-0.5">
+              {r.holders.map(h => (
+                <HeroArt
+                  key={`${h.name}-${String(h.hero)}`}
+                  id={h.hero}
+                  className={`w-14 rounded-md ${r.holders.length > 1 ? "h-[26px]" : "h-9"}`}
+                />
+              ))}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#c6f432]">
+                {r.label}
+              </p>
+              {r.holders.map(h => (
+                <div key={`${h.name}-${String(h.hero)}`}>
+                  <p className="truncate text-[13px] leading-tight">
+                    <span className="font-black">{h.name}</span>{" "}
+                    <span className="text-white/75">{hero(h.hero).name}</span>
+                  </p>
+                  <p className="truncate text-[11px] leading-tight text-white/55">
+                    {h.kda} vs {h.opponent} · {h.season}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <p className="shrink-0 text-2xl [@media(max-height:720px)]:text-xl font-black tabular-nums">
+              {recordValue(r.key, r.value)}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <p
+        className="wr-rise mt-3 text-[11px] font-semibold text-white/60"
+        style={delay(0.95)}
+      >
+        KDA is (kills + assists) ÷ deaths, with no deaths counted as one. Ties
+        show every holder.
+      </p>
+    </SlideFrame>
+  )
+}
+
 const FirstPicks = () => {
   const fp = WRAPPED.firstPicks
   return (
@@ -1333,6 +1427,7 @@ export const SLIDES: {
   { label: "Wards placed", render: () => <WardsPlaced /> },
   { label: "Wards dewarded", render: () => <WardsDewarded /> },
   { label: "Camps stacked", render: () => <CampsStacked /> },
+  { label: "Record book", render: () => <RecordBook /> },
   { label: "First picks", render: () => <FirstPicks /> },
   { label: "Heroes contested", render: () => <Universe /> },
   { label: "Banned, never played", render: () => <NeverPlayed /> },
