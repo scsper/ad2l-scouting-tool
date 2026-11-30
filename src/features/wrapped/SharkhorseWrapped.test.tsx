@@ -89,6 +89,20 @@ describe("SharkhorseWrapped", () => {
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
   })
 
+  it("totals the supports' wards across seasons", async () => {
+    const placed = SLIDES.findIndex(s => s.label === "Wards placed") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(placed)}`)
+    await findSlide("Wards placed", placed)
+    // 1,587 the aeroman + 789 Alca + 932 EpiPen.
+    expect(screen.getByText("3,308")).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: "ArrowRight" })
+    await findSlide("Wards dewarded", placed + 1)
+    // S47–S48 only: 369 the aeroman + 72 Alca + 275 EpiPen.
+    expect(screen.getByText("716")).toBeInTheDocument()
+    expect(screen.getAllByText("n/a")).toHaveLength(2)
+  })
+
   it("falls back to the first card for a slide that doesn't exist", async () => {
     renderAt("/wrapped/sharkhorse?slide=99")
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
@@ -130,6 +144,18 @@ describe("sharkhorse-wrapped-data", () => {
       const wins = final.games.filter(Boolean).length
       expect(final.stage).toMatch(/final$/i)
       expect(wins).toBeGreaterThan(final.games.length - wins)
+    }
+  })
+
+  it("never counts ward stats from more games than were played", () => {
+    for (const player of WRAPPED.wards) {
+      expect(player.seasons.map(s => s.label)).toEqual(
+        WRAPPED.seasons.map(s => s.label),
+      )
+      for (const s of player.seasons) {
+        expect(s.placedGames).toBeLessThanOrEqual(s.games)
+        expect(s.dewardGames).toBeLessThanOrEqual(s.games)
+      }
     }
   })
 
