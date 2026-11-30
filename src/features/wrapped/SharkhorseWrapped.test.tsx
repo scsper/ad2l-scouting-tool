@@ -165,6 +165,20 @@ describe("SharkhorseWrapped", () => {
     expect(within(slide).getAllByText("Sorry, Maroso!")).toHaveLength(2)
   })
 
+  it("thanks the Dota wives by name", async () => {
+    const n = SLIDES.findIndex(s => s.label === "To the Dota wives") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
+    const slide = await findSlide("To the Dota wives", n)
+    const cards = within(slide).getAllByRole("listitem")
+    expect(cards.map(c => c.querySelector("p")?.textContent)).toEqual([
+      "Jess",
+      "Emma",
+      "Haley",
+    ])
+    expect(cards[1]).toHaveTextContent("14 of 30 S48 games")
+    expect(slide).toHaveTextContent("Thank you all for the sacrifices")
+  })
+
   it("falls back to the first card for a slide that doesn't exist", async () => {
     renderAt("/wrapped/sharkhorse?slide=99")
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()

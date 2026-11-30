@@ -1044,6 +1044,14 @@ export const WRAPPED = {
       },
     ],
   },
+  marosoS48: {
+    games: 14,
+    of: 30,
+    grandFinal: {
+      played: 5,
+      of: 5,
+    },
+  },
   playoffs: {
     S47: [
       {
