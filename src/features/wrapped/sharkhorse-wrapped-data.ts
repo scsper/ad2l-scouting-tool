@@ -958,6 +958,23 @@ export const WRAPPED = {
       },
     ],
   },
+  blackacre: {
+    s48: {
+      games: 28,
+      wins: 19,
+      of: 30,
+    },
+    s48Playoffs: {
+      games: 16,
+      wins: 10,
+      of: 16,
+    },
+    grandFinal: {
+      played: 5,
+      of: 5,
+    },
+    deciderHero: 108,
+  },
   playoffs: {
     S47: [
       {
@@ -1040,6 +1057,10 @@ export const WRAPPED = {
     "30": {
       name: "Witch Doctor",
       slug: "witch_doctor",
+    },
+    "42": {
+      name: "Wraith King",
+      slug: "skeleton_king",
     },
     "51": {
       name: "Clockwerk",

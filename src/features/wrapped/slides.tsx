@@ -1,5 +1,5 @@
 import { useState } from "react"
-import type { ReactElement } from "react"
+import type { PropsWithChildren, ReactElement } from "react"
 import { WRAPPED } from "./sharkhorse-wrapped-data"
 import {
   CountUp,
@@ -1445,6 +1445,67 @@ const Champions = () => {
   )
 }
 
+const WRAITH_KING = 42
+
+const TimelineStep = ({
+  when,
+  at,
+  children,
+}: PropsWithChildren<{ when: string; at: number }>) => (
+  <li
+    className="wr-rise relative before:absolute before:-left-[23px] before:top-1 before:h-3 before:w-3 before:rounded-full before:bg-[#4ade80] before:shadow-[0_0_10px_#4ade80]"
+    style={delay(at)}
+  >
+    <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#4ade80]">
+      {when}
+    </p>
+    <p className="mt-0.5 text-base font-semibold leading-snug">{children}</p>
+  </li>
+)
+
+const Blackacre = () => {
+  const b = WRAPPED.blackacre
+  return (
+    <SlideFrame
+      background="radial-gradient(120% 80% at 50% 0%, #14532d 0%, #052e16 45%, #020a05 100%)"
+      color="#ecfdf5"
+      className="justify-center-safe"
+    >
+      <Kicker>Blackacre</Kicker>
+      <h2
+        className="wr-rise mt-2 font-black leading-[0.95] tracking-tight text-[clamp(40px,12vw,56px)] [@media(max-height:720px)]:text-[38px]"
+        style={delay(0.1)}
+      >
+        Death is my bitch
+      </h2>
+      <div className="wr-pop relative mt-5" style={delay(0.3)}>
+        <HeroArt
+          id={WRAITH_KING}
+          className="w-full aspect-[16/9] [@media(max-height:720px)]:aspect-[2/1] rounded-2xl ring-2 ring-[#4ade80]/60 shadow-[0_0_40px_rgba(74,222,128,0.35)]"
+        />
+        <span className="absolute bottom-2 left-2 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-[#4ade80]">
+          {hero(WRAITH_KING).name} · Reincarnation
+        </span>
+      </div>
+      <ol className="ml-2 mt-6 [@media(max-height:720px)]:mt-4 flex flex-col gap-4 [@media(max-height:720px)]:gap-3 border-l-2 border-[#4ade80]/40 pl-4">
+        <TimelineStep when="February 2026" at={0.55}>
+          Diagnosed with cancer during the Season 46 playoff run.
+        </TimelineStep>
+        <TimelineStep when="Season 48" at={0.8}>
+          Came back while still under treatment: {String(b.s48.games)} of{" "}
+          {String(b.s48.of)} games on the offlane,{" "}
+          {record(b.s48.wins, b.s48.games - b.s48.wins)}.
+        </TimelineStep>
+        <TimelineStep when="The grand final" at={1.05}>
+          Played all {String(b.s48Playoffs.games)} playoff games and all{" "}
+          {String(b.grandFinal.played)} of the grand final —{" "}
+          {hero(b.deciderHero).name} in the game-5 decider. Challenger champion.
+        </TimelineStep>
+      </ol>
+    </SlideFrame>
+  )
+}
+
 const Summary = ({ onReplay }: { onReplay: () => void }) => {
   const [copied, setCopied] = useState(false)
   const [topHero] = WRAPPED.topHeroes
@@ -1555,5 +1616,6 @@ export const SLIDES: {
   { label: "S47 playoffs", render: () => <S47Playoffs /> },
   { label: "S48 playoffs", render: () => <S48Playoffs /> },
   { label: "Champions", render: () => <Champions /> },
+  { label: "Death is my bitch", render: () => <Blackacre /> },
   { label: "Summary", render: props => <Summary {...props} /> },
 ]
