@@ -707,6 +707,136 @@ export const WRAPPED = {
       },
     ],
   },
+  records: [
+    {
+      key: "kills",
+      label: "Most kills",
+      value: 21,
+      holders: [
+        {
+          name: "Dominus Tecum",
+          hero: 126,
+          kda: "21/1/5",
+          opponent: "My Team sucks (SUX)",
+          season: "S48",
+          won: true,
+        },
+        {
+          name: "Maroso",
+          hero: 135,
+          kda: "21/2/15",
+          opponent: "Castaway Baes",
+          season: "S48",
+          won: true,
+        },
+      ],
+    },
+    {
+      key: "assists",
+      label: "Most assists",
+      value: 35,
+      holders: [
+        {
+          name: "the aeroman",
+          hero: 51,
+          kda: "3/1/35",
+          opponent: "Savage Sabres",
+          season: "S47",
+          won: true,
+        },
+      ],
+    },
+    {
+      key: "heroDamage",
+      label: "Most hero damage",
+      value: 81505,
+      holders: [
+        {
+          name: "Dominus Tecum",
+          hero: 54,
+          kda: "15/4/15",
+          opponent: "Curio Curators",
+          season: "S48",
+          won: false,
+        },
+      ],
+    },
+    {
+      key: "buildingDamage",
+      label: "Most building damage",
+      value: 25635,
+      holders: [
+        {
+          name: "scsper",
+          hero: 56,
+          kda: "17/9/18",
+          opponent: "Savage Sabres",
+          season: "S47",
+          won: true,
+        },
+      ],
+    },
+    {
+      key: "heroDamagePerMin",
+      label: "Most hero damage / min",
+      value: 1328,
+      holders: [
+        {
+          name: "scsper",
+          hero: 12,
+          kda: "17/5/16",
+          opponent: "Random Gaming",
+          season: "S47",
+          won: true,
+        },
+      ],
+    },
+    {
+      key: "kda",
+      label: "Best KDA",
+      value: 38,
+      holders: [
+        {
+          name: "the aeroman",
+          hero: 51,
+          kda: "3/1/35",
+          opponent: "Savage Sabres",
+          season: "S47",
+          won: true,
+        },
+      ],
+    },
+    {
+      key: "gpm",
+      label: "Most GPM",
+      value: 892,
+      holders: [
+        {
+          name: "scsper",
+          hero: 8,
+          kda: "17/4/11",
+          opponent: "Derailed Gaming",
+          season: "S47",
+          won: true,
+        },
+      ],
+    },
+    {
+      key: "xpm",
+      label: "Most XPM",
+      value: 1273,
+      holders: [
+        {
+          name: "scsper",
+          hero: 67,
+          kda: "8/5/20",
+          opponent: "Team Unrivaled",
+          season: "S46",
+          won: true,
+        },
+      ],
+    },
+  ],
   playoffs: {
     S47: [
       {
@@ -782,13 +912,25 @@ export const WRAPPED = {
       name: "Morphling",
       slug: "morphling",
     },
+    "12": {
+      name: "Phantom Lancer",
+      slug: "phantom_lancer",
+    },
     "30": {
       name: "Witch Doctor",
       slug: "witch_doctor",
     },
+    "51": {
+      name: "Clockwerk",
+      slug: "rattletrap",
+    },
     "54": {
       name: "Lifestealer",
       slug: "life_stealer",
+    },
+    "56": {
+      name: "Clinkz",
+      slug: "clinkz",
     },
     "58": {
       name: "Enchantress",
@@ -801,6 +943,10 @@ export const WRAPPED = {
     "66": {
       name: "Chen",
       slug: "chen",
+    },
+    "67": {
+      name: "Spectre",
+      slug: "spectre",
     },
     "81": {
       name: "Chaos Knight",

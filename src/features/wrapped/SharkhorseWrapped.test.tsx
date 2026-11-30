@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { Provider } from "react-redux"
 import { MemoryRouter, useLocation } from "react-router"
@@ -110,6 +110,19 @@ describe("SharkhorseWrapped", () => {
     // 241 in S46 + 141 in S47 + 279 in S48.
     expect(screen.getAllByText("661").length).toBeGreaterThan(0)
     expect(screen.getByText(/in 67 games/)).toBeInTheDocument()
+  })
+
+  it("lists every single-game record, with both holders of a tie", async () => {
+    const n = SLIDES.findIndex(s => s.label === "Record book") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
+    const slide = await findSlide("Record book", n)
+    expect(within(slide).getAllByRole("listitem")).toHaveLength(8)
+    expect(within(slide).getByText("81,505")).toBeInTheDocument()
+    expect(within(slide).getByText("38.0")).toBeInTheDocument()
+    // 21 kills, twice: Dominus Tecum's Void Spirit and Maroso's Dawnbreaker.
+    const kills = within(slide).getByText("Most kills").closest("li")
+    expect(kills).toHaveTextContent("Dominus Tecum")
+    expect(kills).toHaveTextContent("Maroso")
   })
 
   it("falls back to the first card for a slide that doesn't exist", async () => {
