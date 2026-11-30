@@ -1,0 +1,142 @@
+import type { ReactNode } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { Provider } from "react-redux"
+import { MemoryRouter, useLocation } from "react-router"
+import { makeStore } from "../../app/store"
+import { stubFetch } from "../../utils/test-fetch"
+import { App } from "../../App"
+import { WRAPPED } from "./sharkhorse-wrapped-data"
+import { SLIDES } from "./slides"
+
+// A visitor who has never signed in: Clerk renders only its signed-out
+// branches. If the recap were behind the auth shell, this is where it would
+// show the sign-in prompt instead.
+vi.mock("@clerk/react", () => ({
+  Show: ({ when, children }: { when: string; children: ReactNode }) => (
+    <>{when === "signed-out" ? children : null}</>
+  ),
+  SignInButton: ({ children }: { children: ReactNode }) => <>{children}</>,
+  UserButton: () => null,
+  useAuth: () => ({ getToken: () => Promise.resolve(null) }),
+}))
+
+const SearchProbe = () => {
+  const { search } = useLocation()
+  return <span data-testid="search">{search}</span>
+}
+
+function renderAt(path: string) {
+  // No routes: any API call at all fails the test loudly.
+  stubFetch({})
+  return render(
+    <Provider store={makeStore()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+        <SearchProbe />
+      </MemoryRouter>
+    </Provider>,
+  )
+}
+
+const findSlide = (label: string, n: number) =>
+  screen.findByRole(
+    "region",
+    { name: `${label} (${String(n)} of ${String(SLIDES.length)})` },
+    { timeout: 5000 },
+  )
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe("SharkhorseWrapped", () => {
+  it("opens for a signed-out visitor without touching the API", async () => {
+    renderAt("/wrapped/sharkhorse")
+
+    expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
+    expect(
+      screen.queryByText("Please sign in to continue"),
+    ).not.toBeInTheDocument()
+    expect(vi.mocked(fetch)).not.toHaveBeenCalled()
+  })
+
+  it("steps through the cards with the buttons and arrow keys", async () => {
+    const user = userEvent.setup()
+    renderAt("/wrapped/sharkhorse")
+    await findSlide("Sharkhorse Wrapped", 1)
+
+    await user.click(screen.getByRole("button", { name: "Next slide" }))
+    expect(await findSlide("Minutes played", 2)).toBeInTheDocument()
+    expect(screen.getByTestId("search")).toHaveTextContent("?slide=2")
+
+    fireEvent.keyDown(window, { key: "ArrowRight" })
+    expect(await findSlide("Record", 3)).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: "ArrowLeft" })
+    fireEvent.keyDown(window, { key: "ArrowLeft" })
+    expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
+    expect(screen.getByTestId("search")).toBeEmptyDOMElement()
+  })
+
+  it("deep-links to a card and replays from the summary", async () => {
+    const user = userEvent.setup()
+    renderAt(`/wrapped/sharkhorse?slide=${String(SLIDES.length)}`)
+
+    expect(await findSlide("Summary", SLIDES.length)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Watch again" }))
+    expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
+  })
+
+  it("falls back to the first card for a slide that doesn't exist", async () => {
+    renderAt("/wrapped/sharkhorse?slide=99")
+    expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
+  })
+})
+
+// The data is a hand-run snapshot, so these are the cross-checks that would
+// catch a bad regeneration before it went out on a public page.
+describe("sharkhorse-wrapped-data", () => {
+  const { totals } = WRAPPED
+
+  it("adds the seasons up to the totals", () => {
+    const wins = WRAPPED.seasons.reduce((s, x) => s + x.wins, 0)
+    const losses = WRAPPED.seasons.reduce((s, x) => s + x.losses, 0)
+    expect([wins, losses]).toEqual([totals.wins, totals.losses])
+    expect(totals.wins + totals.losses).toBe(totals.games)
+  })
+
+  it("accounts for all five slots of every game", () => {
+    const regulars = WRAPPED.roster.reduce((s, p) => s + p.games, 0)
+    expect(regulars + WRAPPED.standIns.games).toBe(5 * totals.games)
+  })
+
+  it("splits every drafted game's first pick into support or core", () => {
+    const { firstPicks } = WRAPPED
+    expect(firstPicks.support.games + firstPicks.core.games).toBe(
+      firstPicks.games,
+    )
+  })
+
+  it("ends on a grand final the team won", () => {
+    const final = WRAPPED.playoffs[WRAPPED.playoffs.length - 1]
+    const wins = final.games.filter(Boolean).length
+    expect(final.stage).toBe("Grand final")
+    expect(wins).toBeGreaterThan(final.games.length - wins)
+  })
+
+  it("has art for every hero a slide names", () => {
+    const named = [
+      ...WRAPPED.topHeroes.map(h => h.hero),
+      ...WRAPPED.bansAgainst.top.map(b => b.hero),
+      ...WRAPPED.banMagnet.heroes,
+      ...WRAPPED.signatures.map(s => s.hero),
+      ...WRAPPED.heroUniverse.untouched,
+      WRAPPED.firstPicks.topHero.hero,
+      WRAPPED.bannedNeverPlayed.hero,
+    ]
+    const heroes: Record<string, unknown> = WRAPPED.heroes
+    for (const id of named) expect(heroes[String(id)]).toBeDefined()
+  })
+})

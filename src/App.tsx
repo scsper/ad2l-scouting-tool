@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react"
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router"
 import { StatsRoute } from "./routes/StatsRoute"
 import { DivisionPlayersTab, HeroesTab } from "./routes/stats-tab-routes"
@@ -21,6 +22,14 @@ import {
   divisionSearch,
 } from "./routes/routing"
 import { useGetMeQuery } from "./features/access/access-api"
+
+// Split out because nobody using the scouting screens needs it, and it is the
+// one page people arrive at cold from a shared link.
+const SharkhorseWrapped = lazy(() =>
+  import("./features/wrapped/SharkhorseWrapped").then(m => ({
+    default: m.SharkhorseWrapped,
+  })),
+)
 
 /**
  * A team URL with no tab, or with one we don't have.
@@ -134,6 +143,18 @@ const RedirectToLandingLeague = () => {
 
 export const App = () => (
   <Routes>
+    {/* Outside `RootLayout` on purpose: that is the sign-in and access gate,
+        and the recap is meant to open for anyone with the link. It reads only
+        bundled data, never the authed API. */}
+    <Route
+      path="wrapped/sharkhorse"
+      element={
+        <Suspense fallback={<div className="fixed inset-0 bg-black" />}>
+          <SharkhorseWrapped />
+        </Suspense>
+      }
+    />
+
     <Route element={<RootLayout />}>
       <Route index element={<RedirectToLandingLeague />} />
 
