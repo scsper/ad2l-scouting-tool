@@ -193,6 +193,8 @@ describe("SharkhorseWrapped", () => {
     for (const list of lists) {
       expect(within(list).getAllByRole("listitem")).toHaveLength(5)
     }
+    // Count and share read as two numbers, not "50265%".
+    expect(lists[1]).toHaveTextContent("the aeroman502 65%")
   })
 
   it("falls back to the first card for a slide that doesn't exist", async () => {
