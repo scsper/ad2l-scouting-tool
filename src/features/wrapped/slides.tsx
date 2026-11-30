@@ -1135,6 +1135,154 @@ const PubsTogether = () => {
   )
 }
 
+const FightList = ({
+  title,
+  big,
+  sub,
+  rows,
+  at,
+}: {
+  title: string
+  big: number
+  sub: string
+  rows: readonly { name: string; value: string; note?: string }[]
+  at: number
+}) => (
+  <div className="wr-rise min-w-0" style={delay(at)}>
+    <p className="text-[11px] font-bold uppercase tracking-wider text-[#fdba74]">
+      {title}
+    </p>
+    <p className="text-3xl [@media(max-height:720px)]:text-2xl font-black leading-tight tabular-nums">
+      {big.toLocaleString("en-US")}
+    </p>
+    <p className="text-[11px] font-semibold leading-snug text-white/70">
+      {sub}
+    </p>
+    <ol className="mt-2 flex flex-col gap-0.5">
+      {rows.map(r => (
+        <li
+          key={r.name}
+          className="flex items-baseline justify-between gap-2 text-[13px] leading-snug"
+        >
+          <span className="min-w-0 truncate font-bold">{r.name}</span>
+          <span className="shrink-0 font-black tabular-nums">
+            {r.value}
+            {r.note && (
+              <span className="ml-1 text-[10px] font-bold text-white/60">
+                {r.note}
+              </span>
+            )}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+)
+
+const Teamfights = () => {
+  const f = WRAPPED.fights
+  const total = f.seasons.reduce(
+    (t, s) => ({
+      fights: t.fights + s.fights,
+      won: t.won + s.won,
+      lost: t.lost + s.lost,
+      even: t.even + s.even,
+    }),
+    { fights: 0, won: 0, lost: 0, even: 0 },
+  )
+  const i = f.initiations
+  const g = f.ganks
+  return (
+    <SlideFrame
+      background="linear-gradient(170deg, #c2410c 0%, #7c2d12 45%, #2a0e05 100%)"
+      color="#fff7ed"
+      blobs={[{ color: "#fdba7422", size: 220, top: "-90px", right: "-90px" }]}
+      className="justify-center-safe"
+    >
+      <Kicker>Teamfights</Kicker>
+      <p
+        className="wr-pop mt-2 font-black leading-none tracking-tighter text-[clamp(56px,17vw,88px)] [@media(max-height:720px)]:text-[52px] text-[#fdba74]"
+        style={delay(0.15)}
+      >
+        <CountUp value={total.fights} startAfter={0.15} />
+      </p>
+      <p className="wr-rise mt-1 text-lg font-bold" style={delay(0.3)}>
+        teamfights: {String(total.won)} won, {String(total.lost)} lost,{" "}
+        {String(total.even)} even.
+      </p>
+      <table
+        className="wr-rise mt-3 w-full table-fixed border-collapse text-right text-sm"
+        style={delay(0.45)}
+      >
+        <thead>
+          <tr className="text-[11px] font-bold uppercase tracking-wider opacity-70">
+            <th className="pb-1 text-left font-bold">Season</th>
+            <th className="pb-1 font-bold">Fights</th>
+            <th className="pb-1 font-bold">Won</th>
+            <th className="pb-1 font-bold">Lost</th>
+            <th className="pb-1 font-bold">Even</th>
+          </tr>
+        </thead>
+        <tbody>
+          {f.seasons.map(s => (
+            <tr key={s.label} className="border-t border-white/15">
+              <th
+                scope="row"
+                className="py-1 [@media(max-height:720px)]:py-0.5 text-left font-bold"
+              >
+                {s.label}
+              </th>
+              <td className="py-1 [@media(max-height:720px)]:py-0.5 font-black tabular-nums">
+                {String(s.fights)}
+              </td>
+              <td className="py-1 [@media(max-height:720px)]:py-0.5 font-bold tabular-nums">
+                {String(s.won)}
+              </td>
+              <td className="py-1 [@media(max-height:720px)]:py-0.5 font-bold tabular-nums">
+                {String(s.lost)}
+              </td>
+              <td className="py-1 [@media(max-height:720px)]:py-0.5 font-bold tabular-nums opacity-70">
+                {String(s.even)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="mt-4 [@media(max-height:720px)]:mt-3 grid grid-cols-2 gap-4">
+        <FightList
+          title="Initiations"
+          big={i.ours}
+          sub={`of ${String(i.fights)} fights we started; ${record(i.won, i.lost)} when we did`}
+          rows={i.top.map(p => ({ name: p.name, value: String(p.count) }))}
+          at={0.65}
+        />
+        <FightList
+          title="Ganks"
+          big={g.total}
+          sub="enemy kills outside teamfights, 2+ of us"
+          rows={g.top.map(p => ({
+            name: p.name,
+            value: String(p.count),
+            note: `${String(Math.round((100 * p.count) / p.of))}%`,
+          }))}
+          at={0.8}
+        />
+      </div>
+      <p
+        className="wr-rise mt-3 text-[10px] font-semibold leading-snug text-white/55"
+        style={delay(1)}
+      >
+        Teamfights are OpenDota&apos;s (3+ hero deaths, 15 s apart at most)
+        across {String(f.seasons.reduce((a, s) => a + s.games, 0))} games; won
+        means the enemy lost more heroes. Initiations and ganks come from the{" "}
+        {String(i.games)} S47–S48 replays: the initiator landed the first hit or
+        spell of the exchange leading into a fight&apos;s first death. Gank % is
+        the share of ganks in games that player played.
+      </p>
+    </SlideFrame>
+  )
+}
+
 const FirstPicks = () => {
   const fp = WRAPPED.firstPicks
   return (
@@ -1792,6 +1940,7 @@ export const SLIDES: {
   { label: "Wards dewarded", render: () => <WardsDewarded /> },
   { label: "Camps stacked", render: () => <CampsStacked /> },
   { label: "Record book", render: () => <RecordBook /> },
+  { label: "Teamfights", render: () => <Teamfights /> },
   { label: "Pubs together", render: () => <PubsTogether /> },
   { label: "First picks", render: () => <FirstPicks /> },
   { label: "Heroes contested", render: () => <Universe /> },

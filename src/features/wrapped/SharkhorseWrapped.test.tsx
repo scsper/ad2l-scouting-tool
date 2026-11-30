@@ -179,6 +179,22 @@ describe("SharkhorseWrapped", () => {
     expect(slide).toHaveTextContent("Thank you all for the sacrifices")
   })
 
+  it("totals teamfights by season with the top initiators and gankers", async () => {
+    const n = SLIDES.findIndex(s => s.label === "Teamfights") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
+    const slide = await findSlide("Teamfights", n)
+    // 175 + 164 + 242 fights; 88 + 81 + 144 won, 67 + 67 + 75 lost.
+    expect(within(slide).getAllByText("581").length).toBeGreaterThan(0)
+    expect(slide).toHaveTextContent("313 won, 209 lost, 59 even")
+    const s48 = within(slide).getByRole("rowheader", { name: "S48" })
+    expect(s48.closest("tr")).toHaveTextContent(/242.*144.*75.*23/)
+    const lists = within(slide).getAllByRole("list")
+    expect(lists).toHaveLength(2)
+    for (const list of lists) {
+      expect(within(list).getAllByRole("listitem")).toHaveLength(5)
+    }
+  })
+
   it("falls back to the first card for a slide that doesn't exist", async () => {
     renderAt("/wrapped/sharkhorse?slide=99")
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
@@ -260,6 +276,17 @@ describe("sharkhorse-wrapped-data", () => {
     const rate = (r: { wins: number; losses: number }) =>
       r.wins / (r.wins + r.losses)
     expect(rate(dawnbreaker.alca)).toBeGreaterThan(rate(dawnbreaker.maroso))
+  })
+
+  it("keeps the fight numbers consistent", () => {
+    const { seasons, initiations, ganks } = WRAPPED.fights
+    for (const s of seasons) expect(s.won + s.lost + s.even).toBe(s.fights)
+    expect(initiations.won + initiations.lost + initiations.even).toBe(
+      initiations.ours,
+    )
+    expect(initiations.ours).toBeLessThanOrEqual(initiations.fights)
+    expect(initiations.top.length).toBeLessThanOrEqual(5)
+    for (const p of ganks.top) expect(p.count).toBeLessThanOrEqual(p.of)
   })
 
   it("has art for every hero a slide names", () => {

@@ -17,6 +17,16 @@
  * `pubStacks` is not league data either: it comes from each regular's full
  * OpenDota match history as of 2026-11-30 — matchmaking pubs (normal and
  * ranked), Turbo excluded, "together" meaning the same side of the same match.
+ *
+ * `fights` combines OpenDota's parsed teamfights (3+ hero deaths, 15 s apart
+ * at most; 67 games, the two hand-entered S47 games have none) with the local
+ * replay logs for initiations and ganks (46 S47–S48 games). An initiation is
+ * the first hero hit or spell of the exchange leading into a fight's first
+ * death (no pause over 4 s); a gank is an enemy hero killed outside any
+ * teamfight with 2+ Sharkhorse heroes credited (killer, or damage/debuff/cast
+ * on the victim in the last 17 s). Checked against the 123 deaths whose log
+ * carries the game's own assist list: it finds 366 of 368 credited heroes,
+ * adds 12 extra, and gets the exact set right on 109 of the 123.
  */
 
 export const WRAPPED = {
@@ -1050,6 +1060,95 @@ export const WRAPPED = {
     grandFinal: {
       played: 5,
       of: 5,
+    },
+  },
+  fights: {
+    seasons: [
+      {
+        label: "S46",
+        games: 21,
+        fights: 175,
+        won: 88,
+        lost: 67,
+        even: 20,
+      },
+      {
+        label: "S47",
+        games: 16,
+        fights: 164,
+        won: 81,
+        lost: 67,
+        even: 16,
+      },
+      {
+        label: "S48",
+        games: 30,
+        fights: 242,
+        won: 144,
+        lost: 75,
+        even: 23,
+      },
+    ],
+    initiations: {
+      games: 46,
+      fights: 406,
+      ours: 195,
+      won: 120,
+      lost: 66,
+      even: 9,
+      top: [
+        {
+          name: "the aeroman",
+          count: 36,
+        },
+        {
+          name: "Dominus Tecum",
+          count: 32,
+        },
+        {
+          name: "Blackacre",
+          count: 29,
+        },
+        {
+          name: "scsper",
+          count: 27,
+        },
+        {
+          name: "FishC",
+          count: 22,
+        },
+      ],
+    },
+    ganks: {
+      games: 46,
+      total: 778,
+      top: [
+        {
+          name: "the aeroman",
+          count: 502,
+          of: 778,
+        },
+        {
+          name: "scsper",
+          count: 362,
+          of: 681,
+        },
+        {
+          name: "Blackacre",
+          count: 349,
+          of: 497,
+        },
+        {
+          name: "EpiPen",
+          count: 288,
+          of: 482,
+        },
+        {
+          name: "Maroso",
+          count: 275,
+          of: 452,
+        },
+      ],
     },
   },
   playoffs: {
