@@ -538,6 +538,260 @@ const Pools = () => {
   )
 }
 
+type WardSeason = {
+  label: string
+  games: number
+  placedGames: number
+  obs: number
+  sen: number
+  dewardGames: number
+  obsDewards: number
+  senDewards: number
+}
+
+const WARD_PLAYERS: readonly {
+  name: string
+  seasons: readonly WardSeason[]
+}[] = WRAPPED.wards
+
+const OBS = "#ffd84d"
+const SEN = "#5ab4ff"
+
+type WardKind = "placed" | "dewarded"
+
+/**
+ * One season's numbers for one kind of ward stat, or why there are none: the
+ * player wasn't on the team that season (`—`), or the season has no parsed
+ * replays to credit dewards from (`n/a`).
+ */
+const wardCell = (s: WardSeason, kind: WardKind) => {
+  if (s.games === 0) return { missing: "—" as const }
+  if (kind === "placed") {
+    return s.placedGames === 0
+      ? { missing: "n/a" as const }
+      : { obs: s.obs, sen: s.sen, games: s.placedGames }
+  }
+  return s.dewardGames === 0
+    ? { missing: "n/a" as const }
+    : { obs: s.obsDewards, sen: s.senDewards, games: s.dewardGames }
+}
+
+const wardTotals = (seasons: readonly WardSeason[], kind: WardKind) =>
+  seasons.reduce(
+    (t, s) => {
+      const c = wardCell(s, kind)
+      return "missing" in c
+        ? t
+        : { obs: t.obs + c.obs, sen: t.sen + c.sen, games: t.games + c.games }
+    },
+    { obs: 0, sen: 0, games: 0 },
+  )
+
+const ObsSen = ({ obs, sen }: { obs: number; sen: number }) => (
+  <span className="block whitespace-nowrap text-[10px] font-bold tabular-nums leading-tight">
+    <span style={{ color: OBS }}>{obs.toLocaleString("en-US")}</span>
+    <span className="opacity-50">/</span>
+    <span style={{ color: SEN }}>{sen.toLocaleString("en-US")}</span>
+  </span>
+)
+
+/** Players down the side, seasons across, a total at the end. */
+const WardTable = ({ kind, at }: { kind: WardKind; at: number }) => {
+  const seasons = WARD_PLAYERS[0].seasons.map(s => s.label)
+  return (
+    <div className="wr-rise mt-6" style={delay(at)}>
+      <div className="flex gap-4 text-[11px] font-bold uppercase tracking-wider">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full" style={{ background: OBS }} />
+          Observers
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full" style={{ background: SEN }} />
+          Sentries
+        </span>
+      </div>
+      <table className="mt-3 w-full table-fixed border-collapse text-right">
+        <thead>
+          <tr className="text-[11px] font-bold uppercase tracking-wider opacity-70">
+            <th className="w-[27%] pb-1 text-left font-bold">Player</th>
+            {seasons.map(label => (
+              <th key={label} className="w-[16%] pb-1 font-bold">
+                {label}
+              </th>
+            ))}
+            <th className="w-[25%] pb-1 font-bold">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WARD_PLAYERS.map(p => {
+            const total = wardTotals(p.seasons, kind)
+            return (
+              <tr key={p.name} className="border-t border-white/15 align-top">
+                <th
+                  scope="row"
+                  className="py-2 text-left text-sm font-black leading-tight"
+                >
+                  {p.name}
+                </th>
+                {p.seasons.map(s => {
+                  const c = wardCell(s, kind)
+                  return (
+                    <td key={s.label} className="py-2">
+                      {"missing" in c ? (
+                        <span className="text-sm font-bold opacity-40">
+                          {c.missing}
+                        </span>
+                      ) : (
+                        <>
+                          <span className="block text-base font-black tabular-nums leading-tight">
+                            {(c.obs + c.sen).toLocaleString("en-US")}
+                          </span>
+                          <ObsSen obs={c.obs} sen={c.sen} />
+                        </>
+                      )}
+                    </td>
+                  )
+                })}
+                <td className="py-2">
+                  <span className="block text-lg font-black tabular-nums leading-tight">
+                    {(total.obs + total.sen).toLocaleString("en-US")}
+                  </span>
+                  <ObsSen obs={total.obs} sen={total.sen} />
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+const WardHeadline = ({
+  kind,
+  noun,
+  kicker,
+}: {
+  kind: WardKind
+  noun: string
+  kicker: string
+}) => {
+  const all = WARD_PLAYERS.map(p => ({
+    name: p.name,
+    ...wardTotals(p.seasons, kind),
+  }))
+  const obs = all.reduce((a, p) => a + p.obs, 0)
+  const sen = all.reduce((a, p) => a + p.sen, 0)
+  const rates = [...all].sort(
+    (a, b) => (b.obs + b.sen) / b.games - (a.obs + a.sen) / a.games,
+  )
+  return (
+    <>
+      <Kicker>{kicker}</Kicker>
+      <p
+        className="wr-pop mt-3 font-black leading-none tracking-tighter text-[clamp(64px,20vw,100px)]"
+        style={delay(0.15)}
+      >
+        <CountUp value={obs + sen} startAfter={0.15} />
+      </p>
+      <p className="wr-rise mt-1 text-xl font-bold" style={delay(0.3)}>
+        {noun}
+      </p>
+      <p className="wr-rise mt-1 text-sm font-bold" style={delay(0.4)}>
+        <span style={{ color: OBS }}>
+          {obs.toLocaleString("en-US")} observers
+        </span>
+        <span className="opacity-60"> · </span>
+        <span style={{ color: SEN }}>
+          {sen.toLocaleString("en-US")} sentries
+        </span>
+      </p>
+      <p
+        className="wr-rise mt-3 text-sm font-semibold opacity-85"
+        style={delay(0.5)}
+      >
+        Per game:{" "}
+        {rates.map((p, i) => (
+          <span key={p.name}>
+            {i > 0 && " · "}
+            <span className="whitespace-nowrap">
+              <span className="font-black">{p.name}</span>{" "}
+              {((p.obs + p.sen) / p.games).toFixed(1)}
+            </span>
+          </span>
+        ))}
+      </p>
+    </>
+  )
+}
+
+/** Seasons where some of a player's games carry no ward data at all. */
+const placedGaps = () => {
+  const gaps = new Map<string, number>()
+  for (const p of WARD_PLAYERS) {
+    for (const s of p.seasons) {
+      const missing = s.games - s.placedGames
+      if (s.placedGames > 0 && missing > 0) {
+        gaps.set(s.label, Math.max(gaps.get(s.label) ?? 0, missing))
+      }
+    }
+  }
+  return [...gaps].map(
+    ([label, n]) => `${String(n)} ${label} game${n === 1 ? "" : "s"}`,
+  )
+}
+
+const WardsPlaced = () => {
+  const gaps = placedGaps()
+  return (
+    <SlideFrame
+      background="linear-gradient(170deg, #0a1a3f 0%, #050b1f 100%)"
+      color="#ffffff"
+      blobs={[{ color: "#ffd84d22", size: 220, top: "-80px", right: "-90px" }]}
+      className="justify-center-safe"
+    >
+      <WardHeadline
+        kind="placed"
+        kicker="Vision"
+        noun="wards placed by the aeroman, Alca and EpiPen."
+      />
+      <WardTable kind="placed" at={0.65} />
+      {gaps.length > 0 && (
+        <p
+          className="wr-rise mt-3 text-[11px] font-semibold opacity-60"
+          style={delay(0.9)}
+        >
+          {gaps.join(", ")} have no ward data, so per-game rates leave them out.
+        </p>
+      )}
+    </SlideFrame>
+  )
+}
+
+const WardsDewarded = () => (
+  <SlideFrame
+    background="linear-gradient(170deg, #e11d48 0%, #4c0519 100%)"
+    color="#ffffff"
+    blobs={[{ color: "#ffffff1f", size: 200, bottom: "-70px", left: "-70px" }]}
+    className="justify-center-safe"
+  >
+    <WardHeadline
+      kind="dewarded"
+      kicker="Vision denied"
+      noun="enemy wards dewarded."
+    />
+    <WardTable kind="dewarded" at={0.65} />
+    <p
+      className="wr-rise mt-3 text-[11px] font-semibold opacity-70"
+      style={delay(0.9)}
+    >
+      Credit goes to whoever revealed the ward, even if a teammate got the last
+      hit. S46 replays were never parsed, so its dewards can&apos;t be counted
+      (n/a).
+    </p>
+  </SlideFrame>
+)
+
 const FirstPicks = () => {
   const fp = WRAPPED.firstPicks
   return (
@@ -947,6 +1201,8 @@ export const SLIDES: {
   { label: "Players", render: () => <Roster /> },
   { label: "Signature heroes", render: () => <Signatures /> },
   { label: "Hero pools", render: () => <Pools /> },
+  { label: "Wards placed", render: () => <WardsPlaced /> },
+  { label: "Wards dewarded", render: () => <WardsDewarded /> },
   { label: "First picks", render: () => <FirstPicks /> },
   { label: "Heroes contested", render: () => <Universe /> },
   { label: "Banned, never played", render: () => <NeverPlayed /> },
