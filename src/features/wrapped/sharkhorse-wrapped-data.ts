@@ -975,6 +975,75 @@ export const WRAPPED = {
     },
     deciderHero: 108,
   },
+  weirdestGame: {
+    season: "S47",
+    date: "June 11, 2026",
+    opponent: "Savage Sabres",
+    started: "11:03 PM",
+    previousEnded: "9:59 PM",
+    seconds: 2987,
+    won: true,
+    lineup: [
+      {
+        name: "scsper",
+        hero: 56,
+        position: 1,
+        usual: 1,
+        kda: "17/9/18",
+      },
+      {
+        name: "FishC",
+        hero: 42,
+        position: 2,
+        usual: 3,
+        kda: "13/6/24",
+      },
+      {
+        name: "Alca",
+        hero: 135,
+        position: 3,
+        usual: 5,
+        kda: "8/4/27",
+      },
+      {
+        name: "MrPiffles",
+        hero: 26,
+        position: 4,
+        usual: null,
+        kda: "5/8/28",
+      },
+      {
+        name: "the aeroman",
+        hero: 100,
+        position: 5,
+        usual: 4,
+        kda: "11/11/33",
+      },
+    ],
+    sub: {
+      name: "MrPiffles",
+      wins: 1,
+      games: 1,
+      bestWinRate: true,
+    },
+    dawnbreaker: {
+      alca: {
+        wins: 1,
+        losses: 0,
+      },
+      maroso: {
+        wins: 9,
+        losses: 3,
+      },
+    },
+    records: [
+      {
+        label: "Most building damage",
+        value: 25635,
+        holder: "scsper",
+      },
+    ],
+  },
   playoffs: {
     S47: [
       {
@@ -1053,6 +1122,10 @@ export const WRAPPED = {
     "12": {
       name: "Phantom Lancer",
       slug: "phantom_lancer",
+    },
+    "26": {
+      name: "Lion",
+      slug: "lion",
     },
     "30": {
       name: "Witch Doctor",

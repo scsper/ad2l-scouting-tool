@@ -1270,6 +1270,120 @@ const NeverPlayed = () => {
   )
 }
 
+const ROLE: Record<number, string> = {
+  1: "Carry",
+  2: "Mid",
+  3: "Offlane",
+  4: "Pos 4",
+  5: "Pos 5",
+}
+
+const roleLine = (position: number | null, usual: number | null) => {
+  if (position === null) return ""
+  if (usual === null) return `Sub, in at ${ROLE[position] ?? ""}`
+  if (usual === position) return ROLE[position] ?? ""
+  return `${ROLE[usual] ?? ""} → ${ROLE[position] ?? ""}`
+}
+
+const SorryMaroso = ({ at, children }: PropsWithChildren<{ at: number }>) => (
+  <p
+    className="wr-rise rounded-xl bg-[#facc15] px-3 py-2 [@media(max-height:720px)]:py-1.5 text-sm [@media(max-height:720px)]:text-[13px] font-bold leading-snug text-[#1e1b0b]"
+    style={delay(at)}
+  >
+    {children} <span className="font-black italic">Sorry, Maroso!</span>
+  </p>
+)
+
+const WeirdestGame = () => {
+  const g = WRAPPED.weirdestGame
+  const { alca, maroso } = g.dawnbreaker
+  return (
+    <SlideFrame
+      background="linear-gradient(170deg, #475569 0%, #1e293b 50%, #0f172a 100%)"
+      color="#f8fafc"
+      blobs={[{ color: "#facc1518", size: 220, top: "-90px", right: "-90px" }]}
+      className="justify-center-safe"
+    >
+      <Kicker>
+        {g.season} · {g.date} · Game 2 vs {g.opponent}
+      </Kicker>
+      <h2
+        className="wr-rise mt-2 whitespace-nowrap text-[clamp(24px,8vw,36px)] font-black tracking-tight"
+        style={delay(0.1)}
+      >
+        <span aria-hidden="true">🌪️ </span>The weirdest game
+      </h2>
+      <p
+        className="wr-rise mt-3 [@media(max-height:720px)]:mt-2 text-[15px] [@media(max-height:720px)]:text-sm font-semibold leading-snug"
+        style={delay(0.25)}
+      >
+        A tornado knocked out Maroso&apos;s internet right as the game started.
+        We had to find a sub on the spot — and play the same draft.
+      </p>
+      <ol className="mt-4 [@media(max-height:720px)]:mt-3 flex flex-col gap-2 [@media(max-height:720px)]:gap-1">
+        {g.lineup.map((p, i) => (
+          <li
+            key={p.name}
+            className="wr-rise flex items-center gap-3"
+            style={delay(0.4 + i * 0.08)}
+          >
+            <HeroArt
+              id={p.hero}
+              className="h-9 w-14 [@media(max-height:720px)]:h-8 [@media(max-height:720px)]:w-12 shrink-0 rounded-md"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-black leading-tight">
+                {p.name}{" "}
+                <span className="font-semibold text-white/70">
+                  {hero(p.hero).name}
+                </span>
+              </p>
+              <p
+                className={`text-[11px] font-bold uppercase tracking-wider ${p.usual === p.position ? "text-white/50" : "text-[#facc15]"}`}
+              >
+                {roleLine(p.position, p.usual)}
+              </p>
+            </div>
+            <p className="shrink-0 text-sm font-bold tabular-nums text-white/80">
+              {p.kda}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <div
+        className="wr-rise mt-4 [@media(max-height:720px)]:mt-2"
+        style={delay(0.85)}
+      >
+        <p className="text-2xl font-black leading-tight">We won.</p>
+        <p className="text-sm font-semibold text-white/70">
+          {clock(g.seconds)} · started at {g.started}, after game 1 ended at{" "}
+          {g.previousEnded}.
+        </p>
+      </div>
+      <div className="mt-3 flex flex-col gap-2">
+        <SorryMaroso at={1}>
+          {g.sub.name} is {record(g.sub.wins, g.sub.games - g.sub.wins)}: the
+          best win rate on Sharkhorse.
+        </SorryMaroso>
+        <SorryMaroso at={1.15}>
+          Alca is {record(alca.wins, alca.losses)} on Dawnbreaker, the best
+          Dawnbreaker win rate (Maroso: {record(maroso.wins, maroso.losses)}).
+        </SorryMaroso>
+      </div>
+      {g.records.map(r => (
+        <p
+          key={r.label}
+          className="wr-rise mt-3 text-[11px] font-semibold text-white/60"
+          style={delay(1.3)}
+        >
+          {r.holder} also set the {r.label.replace(/^Most /, "")} record in this
+          game: {r.value.toLocaleString("en-US")}.
+        </p>
+      ))}
+    </SlideFrame>
+  )
+}
+
 type Series = {
   stage: string
   opponent: string
@@ -1610,6 +1724,7 @@ export const SLIDES: {
   { label: "First picks", render: () => <FirstPicks /> },
   { label: "Heroes contested", render: () => <Universe /> },
   { label: "Banned, never played", render: () => <NeverPlayed /> },
+  { label: "The weirdest game", render: () => <WeirdestGame /> },
   { label: "S47 playoffs", render: () => <S47Playoffs /> },
   { label: "S48 playoffs", render: () => <S48Playoffs /> },
   { label: "Champions", render: () => <Champions /> },
