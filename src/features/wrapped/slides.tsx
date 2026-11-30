@@ -792,6 +792,135 @@ const WardsDewarded = () => (
   </SlideFrame>
 )
 
+type CampSeason = {
+  label: string
+  games: number
+  dataGames: number
+  stacked: number
+}
+
+const CAMPS: {
+  players: readonly { name: string; seasons: readonly CampSeason[] }[]
+  standIns: readonly CampSeason[]
+  team: readonly CampSeason[]
+} = WRAPPED.campsStacked
+
+const campTotal = (seasons: readonly CampSeason[]) =>
+  seasons.reduce((a, s) => a + s.stacked, 0)
+
+const CampRow = ({
+  name,
+  seasons,
+  strong = false,
+}: {
+  name: string
+  seasons: readonly CampSeason[]
+  strong?: boolean
+}) => (
+  <tr
+    className={
+      strong ? "border-t-2 border-[#ecfdf5]" : "border-t border-white/15"
+    }
+  >
+    <th
+      scope="row"
+      className={`py-1.5 [@media(max-height:720px)]:py-[3px] text-left leading-tight ${strong ? "text-base font-black" : "text-sm font-bold"}`}
+    >
+      {name}
+    </th>
+    {seasons.map(s => (
+      <td
+        key={s.label}
+        className="py-1.5 [@media(max-height:720px)]:py-[3px] text-sm font-bold tabular-nums"
+      >
+        {s.games === 0 ? (
+          <span className="opacity-40">—</span>
+        ) : (
+          s.stacked.toLocaleString("en-US")
+        )}
+      </td>
+    ))}
+    <td
+      className={`py-1.5 [@media(max-height:720px)]:py-[3px] tabular-nums font-black ${strong ? "text-lg text-[#fbbf24]" : "text-base"}`}
+    >
+      {campTotal(seasons).toLocaleString("en-US")}
+    </td>
+  </tr>
+)
+
+const CampsStacked = () => {
+  const total = campTotal(CAMPS.team)
+  const games = CAMPS.team.reduce((a, s) => a + s.dataGames, 0)
+  const [top] = CAMPS.players
+  const topTotal = campTotal(top.seasons)
+  const gaps = CAMPS.team
+    .filter(s => s.dataGames < s.games)
+    .map(s => {
+      const n = s.games - s.dataGames
+      return `${String(n)} ${s.label} game${n === 1 ? "" : "s"}`
+    })
+  return (
+    <SlideFrame
+      background="linear-gradient(170deg, #065f46 0%, #022c22 100%)"
+      color="#ecfdf5"
+      blobs={[{ color: "#fbbf2422", size: 220, top: "-90px", right: "-90px" }]}
+      className="justify-center-safe"
+    >
+      <Kicker>Jungle duty</Kicker>
+      <p
+        className="wr-pop mt-3 font-black leading-none tracking-tighter text-[clamp(64px,20vw,100px)] [@media(max-height:720px)]:text-[60px] text-[#fbbf24]"
+        style={delay(0.15)}
+      >
+        <CountUp value={total} startAfter={0.15} />
+      </p>
+      <p
+        className="wr-rise mt-1 text-xl [@media(max-height:720px)]:text-lg font-bold"
+        style={delay(0.3)}
+      >
+        camps stacked in {String(games)} games — {(total / games).toFixed(1)} a
+        game.
+      </p>
+      <p className="wr-rise mt-2 text-base font-semibold" style={delay(0.45)}>
+        <span className="font-black">{top.name}</span> stacked{" "}
+        {topTotal.toLocaleString("en-US")} of them (
+        {String(Math.round((100 * topTotal) / total))}%).
+      </p>
+      <table
+        className="wr-rise mt-5 [@media(max-height:720px)]:mt-3 w-full table-fixed border-collapse text-right"
+        style={delay(0.6)}
+      >
+        <thead>
+          <tr className="text-[11px] font-bold uppercase tracking-wider opacity-70">
+            <th className="w-[36%] pb-1 text-left font-bold">Player</th>
+            {CAMPS.team.map(s => (
+              <th key={s.label} className="pb-1 font-bold">
+                {s.label}
+              </th>
+            ))}
+            <th className="w-[19%] pb-1 font-bold">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CAMPS.players.map(p => (
+            <CampRow key={p.name} name={p.name} seasons={p.seasons} />
+          ))}
+          <CampRow name="Stand-ins" seasons={CAMPS.standIns} />
+          <CampRow name="Team" seasons={CAMPS.team} strong />
+        </tbody>
+      </table>
+      {gaps.length > 0 && (
+        <p
+          className="wr-rise mt-3 text-[11px] font-semibold opacity-60"
+          style={delay(0.85)}
+        >
+          {gaps.join(", ")} have no stacking data, so the per-game rate leaves
+          them out.
+        </p>
+      )}
+    </SlideFrame>
+  )
+}
+
 const FirstPicks = () => {
   const fp = WRAPPED.firstPicks
   return (
@@ -1203,6 +1332,7 @@ export const SLIDES: {
   { label: "Hero pools", render: () => <Pools /> },
   { label: "Wards placed", render: () => <WardsPlaced /> },
   { label: "Wards dewarded", render: () => <WardsDewarded /> },
+  { label: "Camps stacked", render: () => <CampsStacked /> },
   { label: "First picks", render: () => <FirstPicks /> },
   { label: "Heroes contested", render: () => <Universe /> },
   { label: "Banned, never played", render: () => <NeverPlayed /> },

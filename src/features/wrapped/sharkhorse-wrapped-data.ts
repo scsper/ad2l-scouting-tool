@@ -479,6 +479,234 @@ export const WRAPPED = {
       ],
     },
   ],
+  campsStacked: {
+    players: [
+      {
+        name: "the aeroman",
+        seasons: [
+          {
+            label: "S46",
+            games: 21,
+            dataGames: 21,
+            stacked: 129,
+          },
+          {
+            label: "S47",
+            games: 18,
+            dataGames: 16,
+            stacked: 65,
+          },
+          {
+            label: "S48",
+            games: 30,
+            dataGames: 30,
+            stacked: 140,
+          },
+        ],
+      },
+      {
+        name: "scsper",
+        seasons: [
+          {
+            label: "S46",
+            games: 21,
+            dataGames: 21,
+            stacked: 22,
+          },
+          {
+            label: "S47",
+            games: 18,
+            dataGames: 16,
+            stacked: 23,
+          },
+          {
+            label: "S48",
+            games: 25,
+            dataGames: 25,
+            stacked: 22,
+          },
+        ],
+      },
+      {
+        name: "Alca",
+        seasons: [
+          {
+            label: "S46",
+            games: 19,
+            dataGames: 19,
+            stacked: 46,
+          },
+          {
+            label: "S47",
+            games: 12,
+            dataGames: 10,
+            stacked: 12,
+          },
+          {
+            label: "S48",
+            games: 0,
+            dataGames: 0,
+            stacked: 0,
+          },
+        ],
+      },
+      {
+        name: "EpiPen",
+        seasons: [
+          {
+            label: "S46",
+            games: 0,
+            dataGames: 0,
+            stacked: 0,
+          },
+          {
+            label: "S47",
+            games: 0,
+            dataGames: 0,
+            stacked: 0,
+          },
+          {
+            label: "S48",
+            games: 30,
+            dataGames: 30,
+            stacked: 45,
+          },
+        ],
+      },
+      {
+        name: "Dominus Tecum",
+        seasons: [
+          {
+            label: "S46",
+            games: 0,
+            dataGames: 0,
+            stacked: 0,
+          },
+          {
+            label: "S47",
+            games: 0,
+            dataGames: 0,
+            stacked: 0,
+          },
+          {
+            label: "S48",
+            games: 23,
+            dataGames: 23,
+            stacked: 44,
+          },
+        ],
+      },
+      {
+        name: "FishC",
+        seasons: [
+          {
+            label: "S46",
+            games: 21,
+            dataGames: 21,
+            stacked: 25,
+          },
+          {
+            label: "S47",
+            games: 18,
+            dataGames: 16,
+            stacked: 7,
+          },
+          {
+            label: "S48",
+            games: 0,
+            dataGames: 0,
+            stacked: 0,
+          },
+        ],
+      },
+      {
+        name: "Blackacre",
+        seasons: [
+          {
+            label: "S46",
+            games: 19,
+            dataGames: 19,
+            stacked: 13,
+          },
+          {
+            label: "S47",
+            games: 2,
+            dataGames: 2,
+            stacked: 0,
+          },
+          {
+            label: "S48",
+            games: 28,
+            dataGames: 28,
+            stacked: 18,
+          },
+        ],
+      },
+      {
+        name: "Maroso",
+        seasons: [
+          {
+            label: "S46",
+            games: 2,
+            dataGames: 2,
+            stacked: 2,
+          },
+          {
+            label: "S47",
+            games: 13,
+            dataGames: 11,
+            stacked: 6,
+          },
+          {
+            label: "S48",
+            games: 14,
+            dataGames: 14,
+            stacked: 10,
+          },
+        ],
+      },
+    ],
+    standIns: [
+      {
+        label: "S46",
+        games: 2,
+        dataGames: 2,
+        stacked: 4,
+      },
+      {
+        label: "S47",
+        games: 9,
+        dataGames: 9,
+        stacked: 28,
+      },
+      {
+        label: "S48",
+        games: 0,
+        dataGames: 0,
+        stacked: 0,
+      },
+    ],
+    team: [
+      {
+        label: "S46",
+        games: 21,
+        dataGames: 21,
+        stacked: 241,
+      },
+      {
+        label: "S47",
+        games: 18,
+        dataGames: 16,
+        stacked: 141,
+      },
+      {
+        label: "S48",
+        games: 30,
+        dataGames: 30,
+        stacked: 279,
+      },
+    ],
+  },
   playoffs: {
     S47: [
       {
