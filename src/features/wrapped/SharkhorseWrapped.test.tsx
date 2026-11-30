@@ -125,6 +125,17 @@ describe("SharkhorseWrapped", () => {
     expect(kills).toHaveTextContent("Maroso")
   })
 
+  it("shows pubs together for 2026 and all time", async () => {
+    const n = SLIDES.findIndex(s => s.label === "Pubs together") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
+    const slide = await findSlide("Pubs together", n)
+    // 651 duos + 287 trios + 78 four-stacks + 43 five-stacks.
+    expect(within(slide).getAllByText("1,059").length).toBeGreaterThan(0)
+    expect(within(slide).getByText("2,899")).toBeInTheDocument()
+    const duos = within(slide).getByRole("rowheader", { name: "Duos" })
+    expect(duos.closest("tr")).toHaveTextContent(/651.*2,227/)
+  })
+
   it("falls back to the first card for a slide that doesn't exist", async () => {
     renderAt("/wrapped/sharkhorse?slide=99")
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
@@ -188,6 +199,14 @@ describe("sharkhorse-wrapped-data", () => {
       expect(byPlayer + standIns[i].stacked).toBe(season.stacked)
       expect(season.dataGames).toBeLessThanOrEqual(season.games)
     })
+  })
+
+  it("never counts fewer pubs all time than in 2026", () => {
+    const { sizes, pairs } = WRAPPED.pubStacks
+    for (const row of [...sizes, ...pairs]) {
+      expect(row.allTime.games).toBeGreaterThanOrEqual(row.y2026.games)
+      expect(row.y2026.wins).toBeLessThanOrEqual(row.y2026.games)
+    }
   })
 
   it("has art for every hero a slide names", () => {

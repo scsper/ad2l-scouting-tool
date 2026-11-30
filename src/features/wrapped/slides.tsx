@@ -1015,6 +1015,126 @@ const RecordBook = () => {
   )
 }
 
+type PubTally = { games: number; wins: number }
+type PubLineup = {
+  players: readonly string[]
+  y2026: PubTally
+  allTime: PubTally
+}
+
+const PUBS: {
+  firstTogether: string
+  sizes: readonly ({ size: number } & Omit<PubLineup, "players">)[]
+  pairs: readonly PubLineup[]
+} = WRAPPED.pubStacks
+
+const STACK_NAMES: Record<number, string> = {
+  2: "Duos",
+  3: "Trios",
+  4: "Four-stacks",
+  5: "Five-stacks",
+}
+
+const sinceYear = PUBS.firstTogether.slice(0, 4)
+
+/** The two count columns every pub row carries: this year, then all time. */
+const PubCounts = ({ row }: { row: Omit<PubLineup, "players"> }) => (
+  <>
+    {[row.y2026, row.allTime].map((t, i) => (
+      <td
+        key={i}
+        className={`py-1.5 [@media(max-height:720px)]:py-[3px] text-base font-black tabular-nums ${i === 0 ? "" : "opacity-80"}`}
+      >
+        {t.games.toLocaleString("en-US")}
+      </td>
+    ))}
+  </>
+)
+
+const PubHead = ({ first }: { first: string }) => (
+  <thead>
+    <tr className="text-[11px] font-bold uppercase tracking-wider opacity-70">
+      <th className="pb-1 text-left font-bold">{first}</th>
+      <th className="w-[20%] pb-1 font-bold">2026</th>
+      <th className="w-[20%] pb-1 font-bold">All time</th>
+    </tr>
+  </thead>
+)
+
+const PubsTogether = () => {
+  const y2026 = PUBS.sizes.reduce((a, s) => a + s.y2026.games, 0)
+  const allTime = PUBS.sizes.reduce((a, s) => a + s.allTime.games, 0)
+  return (
+    <SlideFrame
+      background="linear-gradient(170deg, #a21caf 0%, #3b0764 100%)"
+      color="#ffffff"
+      blobs={[{ color: "#c6f43222", size: 220, top: "-90px", right: "-90px" }]}
+      className="justify-center-safe"
+    >
+      <Kicker>Off the clock</Kicker>
+      <p
+        className="wr-pop mt-3 font-black leading-none tracking-tighter text-[clamp(64px,20vw,100px)] [@media(max-height:720px)]:text-[60px] text-[#c6f432]"
+        style={delay(0.15)}
+      >
+        <CountUp value={y2026} startAfter={0.15} />
+      </p>
+      <p className="wr-rise mt-1 text-xl font-bold" style={delay(0.3)}>
+        pubs queued together in 2026.
+      </p>
+      <p className="wr-rise text-base font-semibold" style={delay(0.4)}>
+        <span className="font-black">{allTime.toLocaleString("en-US")}</span>{" "}
+        all time, since {sinceYear}.
+      </p>
+      <table
+        className="wr-rise mt-5 [@media(max-height:720px)]:mt-3 w-full table-fixed border-collapse text-right"
+        style={delay(0.55)}
+      >
+        <PubHead first="Stack" />
+        <tbody>
+          {PUBS.sizes.map(s => (
+            <tr key={s.size} className="border-t border-white/15">
+              <th
+                scope="row"
+                className="py-1.5 [@media(max-height:720px)]:py-[3px] text-left text-sm font-bold"
+              >
+                {STACK_NAMES[s.size] ?? `${String(s.size)}-stacks`}
+              </th>
+              <PubCounts row={s} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <table
+        className="wr-rise mt-5 [@media(max-height:720px)]:mt-3 w-full table-fixed border-collapse text-right"
+        style={delay(0.75)}
+      >
+        <PubHead first="Most-played duos" />
+        <tbody>
+          {PUBS.pairs.map(p => (
+            <tr key={p.players.join("+")} className="border-t border-white/15">
+              <th
+                scope="row"
+                className="py-1.5 [@media(max-height:720px)]:py-[3px] text-left text-sm font-bold leading-tight"
+              >
+                {p.players.join(" + ")}
+              </th>
+              <PubCounts row={p} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p
+        className="wr-rise mt-3 text-[11px] font-semibold text-white/60"
+        style={delay(0.95)}
+      >
+        Matchmaking pubs from OpenDota, Turbo excluded; together means the same
+        team. Stack sizes are exact. A duo counts every game both played, at any
+        stack size.
+      </p>
+    </SlideFrame>
+  )
+}
+
 const FirstPicks = () => {
   const fp = WRAPPED.firstPicks
   return (
@@ -1428,6 +1548,7 @@ export const SLIDES: {
   { label: "Wards dewarded", render: () => <WardsDewarded /> },
   { label: "Camps stacked", render: () => <CampsStacked /> },
   { label: "Record book", render: () => <RecordBook /> },
+  { label: "Pubs together", render: () => <PubsTogether /> },
   { label: "First picks", render: () => <FirstPicks /> },
   { label: "Heroes contested", render: () => <Universe /> },
   { label: "Banned, never played", render: () => <NeverPlayed /> },
