@@ -1,0 +1,485 @@
+/**
+ * The numbers behind the Sharkhorse Wrapped recap, frozen as of 2026-11-30.
+ *
+ * A snapshot rather than a query on purpose: the page is public, so it cannot
+ * call the authed API, and the three seasons it covers are finished — S48's
+ * Challenger grand final was the last game. Computed from `match`,
+ * `match_player` and `match_draft` for team 9403219 in leagues 19137 (S46),
+ * 19554 (S47) and 20077 (S48); players are keyed by account and shown under
+ * their latest name. Two S46 games against BUTCUM have no BUTCUM bans at the
+ * source and one S47 game was All Pick, which is why bans cover
+ * 66 games rather than 69.
+ */
+
+export const WRAPPED = {
+  team: "Sharkhorse",
+  seasonsLabel: "AD2L Seasons 46–48",
+  totals: {
+    games: 69,
+    wins: 48,
+    losses: 21,
+    minutes: 3174,
+    leagueNights: 31,
+    kills: 2547,
+  },
+  seasons: [
+    {
+      label: "S46",
+      wins: 14,
+      losses: 7,
+    },
+    {
+      label: "S47",
+      wins: 13,
+      losses: 5,
+    },
+    {
+      label: "S48",
+      wins: 21,
+      losses: 9,
+    },
+  ],
+  fastestWin: {
+    seconds: 1533,
+    opponent: "FOR GLORTTT",
+    season: "S47",
+  },
+  longestWin: {
+    seconds: 4183,
+    opponent: "Derailed Gaming",
+    season: "S47",
+  },
+  topHeroes: [
+    {
+      hero: 30,
+      games: 24,
+      wins: 19,
+      players: [
+        {
+          name: "Alca",
+          wins: 10,
+          losses: 1,
+        },
+        {
+          name: "EpiPen",
+          wins: 8,
+          losses: 3,
+        },
+        {
+          name: "suburbanmyth",
+          wins: 1,
+          losses: 1,
+        },
+      ],
+    },
+    {
+      hero: 54,
+      games: 18,
+      wins: 12,
+      players: [
+        {
+          name: "scsper",
+          wins: 12,
+          losses: 5,
+        },
+        {
+          name: "Dominus Tecum",
+          wins: 0,
+          losses: 1,
+        },
+      ],
+    },
+    {
+      hero: 135,
+      games: 13,
+      wins: 10,
+      players: [
+        {
+          name: "Maroso",
+          wins: 9,
+          losses: 3,
+        },
+        {
+          name: "Alca",
+          wins: 1,
+          losses: 0,
+        },
+      ],
+    },
+    {
+      hero: 2,
+      games: 13,
+      wins: 7,
+      players: [
+        {
+          name: "Blackacre",
+          wins: 7,
+          losses: 5,
+        },
+        {
+          name: "Maroso",
+          wins: 0,
+          losses: 1,
+        },
+      ],
+    },
+    {
+      hero: 8,
+      games: 11,
+      wins: 9,
+      players: [
+        {
+          name: "scsper",
+          wins: 9,
+          losses: 2,
+        },
+      ],
+    },
+  ],
+  witchDoctorFirstPicks: 18,
+  bansAgainst: {
+    total: 462,
+    games: 66,
+    distinctHeroes: 81,
+    top: [
+      {
+        hero: 103,
+        bans: 53,
+      },
+      {
+        hero: 54,
+        bans: 20,
+      },
+      {
+        hero: 107,
+        bans: 19,
+      },
+      {
+        hero: 100,
+        bans: 19,
+      },
+      {
+        hero: 30,
+        bans: 17,
+      },
+    ],
+  },
+  banMagnet: {
+    name: "the aeroman",
+    heroes: [103, 100, 107],
+    bans: 91,
+    games: 26,
+    wins: 21,
+    elderTitan: {
+      wins: 7,
+      losses: 1,
+    },
+  },
+  roster: [
+    {
+      name: "the aeroman",
+      games: 69,
+      wins: 48,
+      losses: 21,
+      seasons: ["S46", "S47", "S48"],
+    },
+    {
+      name: "scsper",
+      games: 64,
+      wins: 44,
+      losses: 20,
+      seasons: ["S46", "S47", "S48"],
+    },
+    {
+      name: "Blackacre",
+      games: 49,
+      wins: 35,
+      losses: 14,
+      seasons: ["S46", "S47", "S48"],
+    },
+    {
+      name: "FishC",
+      games: 39,
+      wins: 27,
+      losses: 12,
+      seasons: ["S46", "S47"],
+    },
+    {
+      name: "Alca",
+      games: 31,
+      wins: 23,
+      losses: 8,
+      seasons: ["S46", "S47"],
+    },
+    {
+      name: "EpiPen",
+      games: 30,
+      wins: 21,
+      losses: 9,
+      seasons: ["S48"],
+    },
+    {
+      name: "Maroso",
+      games: 29,
+      wins: 22,
+      losses: 7,
+      seasons: ["S46", "S47", "S48"],
+    },
+    {
+      name: "Dominus Tecum",
+      games: 23,
+      wins: 16,
+      losses: 7,
+      seasons: ["S48"],
+    },
+  ],
+  standIns: {
+    players: 4,
+    games: 11,
+  },
+  signatures: [
+    {
+      name: "Blackacre",
+      hero: 96,
+      wins: 4,
+      losses: 0,
+    },
+    {
+      name: "FishC",
+      hero: 108,
+      wins: 3,
+      losses: 0,
+    },
+    {
+      name: "Dominus Tecum",
+      hero: 93,
+      wins: 3,
+      losses: 0,
+    },
+    {
+      name: "Alca",
+      hero: 30,
+      wins: 10,
+      losses: 1,
+    },
+    {
+      name: "the aeroman",
+      hero: 103,
+      wins: 7,
+      losses: 1,
+    },
+    {
+      name: "Maroso",
+      hero: 126,
+      wins: 5,
+      losses: 1,
+    },
+    {
+      name: "scsper",
+      hero: 8,
+      wins: 9,
+      losses: 2,
+    },
+    {
+      name: "EpiPen",
+      hero: 30,
+      wins: 8,
+      losses: 3,
+    },
+  ],
+  pools: [
+    {
+      name: "the aeroman",
+      heroes: 21,
+      games: 69,
+    },
+    {
+      name: "FishC",
+      heroes: 17,
+      games: 39,
+    },
+    {
+      name: "scsper",
+      heroes: 15,
+      games: 64,
+    },
+    {
+      name: "Dominus Tecum",
+      heroes: 14,
+      games: 23,
+    },
+    {
+      name: "Blackacre",
+      heroes: 14,
+      games: 49,
+    },
+    {
+      name: "Maroso",
+      heroes: 12,
+      games: 29,
+    },
+    {
+      name: "EpiPen",
+      heroes: 8,
+      games: 30,
+    },
+    {
+      name: "Alca",
+      heroes: 7,
+      games: 31,
+    },
+  ],
+  firstPicks: {
+    games: 68,
+    support: {
+      games: 52,
+      wins: 38,
+    },
+    core: {
+      games: 16,
+      wins: 9,
+    },
+    topPlayer: {
+      name: "Alca",
+      count: 21,
+      wins: 17,
+      gamesPlayed: 31,
+    },
+    topHero: {
+      hero: 30,
+      count: 18,
+      wins: 14,
+    },
+  },
+  heroUniverse: {
+    total: 127,
+    contested: 119,
+    sharkPicked: 78,
+    sharkNeverPicked: 49,
+    untouched: [61, 81, 66, 58, 10, 89, 109, 92],
+  },
+  bannedNeverPlayed: {
+    hero: 85,
+    bans: 17,
+    wins: 6,
+    losses: 3,
+  },
+  playoffs: [
+    {
+      stage: "Round 1",
+      opponent: "Get Ganked Challenger 2",
+      date: "Oct 22",
+      games: [true, false, false],
+    },
+    {
+      stage: "Lower bracket",
+      opponent: "Castaway Baes",
+      date: "Oct 29",
+      games: [true, true],
+    },
+    {
+      stage: "Lower bracket",
+      opponent: "Curio Curators",
+      date: "Nov 5",
+      games: [false, true, true],
+    },
+    {
+      stage: "Lower bracket",
+      opponent: "Get Ganked Challenger 2",
+      date: "Nov 12",
+      games: [false, true, true],
+    },
+    {
+      stage: "Grand final",
+      opponent: "Disinformation Campaign",
+      date: "Nov 22",
+      games: [false, false, true, true, true],
+    },
+  ],
+  heroes: {
+    "2": {
+      name: "Axe",
+      slug: "axe",
+    },
+    "8": {
+      name: "Juggernaut",
+      slug: "juggernaut",
+    },
+    "10": {
+      name: "Morphling",
+      slug: "morphling",
+    },
+    "30": {
+      name: "Witch Doctor",
+      slug: "witch_doctor",
+    },
+    "54": {
+      name: "Lifestealer",
+      slug: "life_stealer",
+    },
+    "58": {
+      name: "Enchantress",
+      slug: "enchantress",
+    },
+    "61": {
+      name: "Broodmother",
+      slug: "broodmother",
+    },
+    "66": {
+      name: "Chen",
+      slug: "chen",
+    },
+    "81": {
+      name: "Chaos Knight",
+      slug: "chaos_knight",
+    },
+    "85": {
+      name: "Undying",
+      slug: "undying",
+    },
+    "89": {
+      name: "Naga Siren",
+      slug: "naga_siren",
+    },
+    "92": {
+      name: "Visage",
+      slug: "visage",
+    },
+    "93": {
+      name: "Slark",
+      slug: "slark",
+    },
+    "96": {
+      name: "Centaur Warrunner",
+      slug: "centaur",
+    },
+    "100": {
+      name: "Tusk",
+      slug: "tusk",
+    },
+    "103": {
+      name: "Elder Titan",
+      slug: "elder_titan",
+    },
+    "107": {
+      name: "Earth Spirit",
+      slug: "earth_spirit",
+    },
+    "108": {
+      name: "Underlord",
+      slug: "abyssal_underlord",
+    },
+    "109": {
+      name: "Terrorblade",
+      slug: "terrorblade",
+    },
+    "126": {
+      name: "Void Spirit",
+      slug: "void_spirit",
+    },
+    "135": {
+      name: "Dawnbreaker",
+      slug: "dawnbreaker",
+    },
+  },
+} as const

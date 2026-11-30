@@ -1,0 +1,881 @@
+import { useState } from "react"
+import type { ReactElement } from "react"
+import { WRAPPED } from "./sharkhorse-wrapped-data"
+import {
+  CountUp,
+  HeroArt,
+  Kicker,
+  SlideFrame,
+  clock,
+  delay,
+  hero,
+  record,
+  winRate,
+} from "./wrapped-ui"
+
+const { totals } = WRAPPED
+
+const Cover = () => (
+  <SlideFrame
+    background="linear-gradient(160deg, #06122b 0%, #0b2a6b 55%, #1238ff 100%)"
+    color="#ffffff"
+    blobs={[
+      { color: "#7cf6ff33", size: 260, top: "-60px", right: "-80px" },
+      { color: "#ff5ec455", size: 180, bottom: "90px", left: "-70px" },
+      {
+        color: "#c6f43244",
+        size: 90,
+        bottom: "160px",
+        right: "30px",
+        round: false,
+      },
+    ]}
+    className="justify-between"
+  >
+    <Kicker>AD2L · Seasons 46, 47 &amp; 48</Kicker>
+    <div>
+      <h1 className="font-black leading-[0.85] tracking-tighter text-[clamp(64px,22vw,104px)]">
+        <span className="wr-rise block" style={delay(0.15)}>
+          SHARK
+        </span>
+        <span className="wr-rise block text-[#7cf6ff]" style={delay(0.3)}>
+          HORSE
+        </span>
+      </h1>
+      <p
+        className="wr-rise mt-4 text-4xl font-black italic tracking-tight"
+        style={delay(0.5)}
+      >
+        Wrapped
+      </p>
+    </div>
+    <p
+      className="wr-rise text-base font-semibold opacity-90"
+      style={delay(0.8)}
+    >
+      {String(totals.games)} league games. Three seasons. One trophy.
+      <span className="block mt-2 text-sm font-medium opacity-75">
+        Tap or press → to start
+      </span>
+    </p>
+  </SlideFrame>
+)
+
+const Time = () => (
+  <SlideFrame
+    background="#ff5ec4"
+    color="#1d0030"
+    blobs={[
+      { color: "#ffffff55", size: 220, top: "-50px", left: "-70px" },
+      { color: "#1238ff33", size: 150, bottom: "-30px", right: "-30px" },
+    ]}
+    className="justify-center-safe"
+  >
+    <Kicker>Time on the clock</Kicker>
+    <p className="wr-rise mt-6 text-2xl font-bold" style={delay(0.1)}>
+      Together you spent
+    </p>
+    <p
+      className="wr-pop font-black tracking-tighter leading-none text-[clamp(72px,24vw,120px)]"
+      style={delay(0.25)}
+    >
+      <CountUp value={totals.minutes} startAfter={0.25} />
+    </p>
+    <p className="wr-rise text-2xl font-bold" style={delay(0.4)}>
+      minutes in league games.
+    </p>
+    <p className="wr-rise mt-6 text-lg font-semibold" style={delay(0.7)}>
+      That&apos;s {String(totals.games)} games across{" "}
+      {String(totals.leagueNights)} league nights, and{" "}
+      {totals.kills.toLocaleString("en-US")} kills.
+    </p>
+    <div className="mt-8 grid grid-cols-2 gap-3">
+      {[
+        { label: "Fastest win", game: WRAPPED.fastestWin, at: 0.9 },
+        { label: "Longest win", game: WRAPPED.longestWin, at: 1.05 },
+      ].map(({ label, game, at }) => (
+        <div
+          key={label}
+          className="wr-rise rounded-2xl bg-[#1d0030] text-[#ff5ec4] p-4"
+          style={delay(at)}
+        >
+          <p className="text-xs font-bold uppercase tracking-widest opacity-80">
+            {label}
+          </p>
+          <p className="text-3xl font-black">{clock(game.seconds)}</p>
+          <p className="text-xs font-semibold text-white/80">
+            vs {game.opponent}, {game.season}
+          </p>
+        </div>
+      ))}
+    </div>
+  </SlideFrame>
+)
+
+const Record = () => {
+  const best = Math.max(...WRAPPED.seasons.map(s => s.wins + s.losses))
+  return (
+    <SlideFrame
+      background="#c6f432"
+      color="#0f1a00"
+      blobs={[
+        { color: "#1238ff22", size: 240, top: "-90px", right: "-90px" },
+        { color: "#ffffff66", size: 120, bottom: "40px", left: "-40px" },
+      ]}
+      className="justify-center-safe"
+    >
+      <Kicker>The record</Kicker>
+      <p
+        className="wr-pop mt-4 font-black tracking-tighter leading-none text-[clamp(84px,28vw,140px)]"
+        style={delay(0.15)}
+      >
+        {record(totals.wins, totals.losses)}
+      </p>
+      <p className="wr-rise text-2xl font-bold" style={delay(0.35)}>
+        A {winRate(totals.wins, totals.losses)} win rate.
+      </p>
+      <div className="mt-10 flex flex-col gap-4">
+        {WRAPPED.seasons.map((s, i) => {
+          const games = s.wins + s.losses
+          return (
+            <div
+              key={s.label}
+              className="wr-rise"
+              style={delay(0.55 + i * 0.15)}
+            >
+              <div className="flex justify-between text-sm font-bold">
+                <span>{s.label}</span>
+                <span>
+                  {record(s.wins, s.losses)} · {winRate(s.wins, s.losses)}
+                </span>
+              </div>
+              <div
+                className="mt-1 flex h-7 overflow-hidden rounded-full bg-[#0f1a00]/10"
+                style={{ width: `${String((100 * games) / best)}%` }}
+              >
+                <div
+                  className="wr-grow h-full bg-[#0f1a00]"
+                  style={{
+                    width: `${String((100 * s.wins) / games)}%`,
+                    ...delay(0.7 + i * 0.15),
+                  }}
+                />
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </SlideFrame>
+  )
+}
+
+const TopHeroes = () => (
+  <SlideFrame
+    background="linear-gradient(170deg, #1f1fff 0%, #0b0b6b 100%)"
+    color="#ffffff"
+    blobs={[{ color: "#c6f43233", size: 200, bottom: "-60px", right: "-60px" }]}
+    className="justify-center-safe"
+  >
+    <Kicker>Your top heroes</Kicker>
+    <h2
+      className="wr-rise mt-3 text-4xl font-black tracking-tight"
+      style={delay(0.1)}
+    >
+      On repeat
+    </h2>
+    <ol className="mt-8 flex flex-col gap-4">
+      {WRAPPED.topHeroes.map((h, i) => (
+        <li
+          key={h.hero}
+          className="wr-rise flex items-center gap-4"
+          style={delay(0.3 + i * 0.12)}
+        >
+          <span className="w-6 text-3xl font-black text-[#c6f432]">
+            {String(i + 1)}
+          </span>
+          <HeroArt id={h.hero} className="h-14 w-24 rounded-lg shadow-lg" />
+          <div className="min-w-0">
+            <p className="text-xl font-black leading-tight truncate">
+              {hero(h.hero).name}
+            </p>
+            <p className="text-sm font-semibold text-white/75">
+              {String(h.games)} games · {record(h.wins, h.games - h.wins)}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </SlideFrame>
+)
+
+const TopHero = () => {
+  const [top] = WRAPPED.topHeroes
+  return (
+    <SlideFrame
+      background="#ff7a1a"
+      color="#1f0a00"
+      blobs={[
+        { color: "#ffe14d77", size: 260, top: "-80px", left: "-90px" },
+        { color: "#ff3b6b55", size: 140, bottom: "-20px", right: "-40px" },
+      ]}
+      className="justify-center-safe"
+    >
+      <Kicker>Your #1 hero</Kicker>
+      <div className="wr-pop mt-6" style={delay(0.15)}>
+        <HeroArt
+          id={top.hero}
+          className="w-full aspect-[16/9] rounded-2xl shadow-2xl ring-4 ring-[#1f0a00]"
+        />
+      </div>
+      <h2
+        className="wr-rise mt-5 text-5xl font-black tracking-tight leading-none"
+        style={delay(0.35)}
+      >
+        {hero(top.hero).name}
+      </h2>
+      <p className="wr-rise mt-3 text-xl font-bold" style={delay(0.5)}>
+        {String(top.games)} games · {String(top.wins)} wins ·{" "}
+        {winRate(top.wins, top.games - top.wins)}
+      </p>
+      <ul className="mt-5 flex flex-wrap gap-2">
+        {top.players.map((p, i) => (
+          <li
+            key={p.name}
+            className="wr-rise rounded-full bg-[#1f0a00] px-3 py-1 text-sm font-bold text-[#ff7a1a]"
+            style={delay(0.65 + i * 0.1)}
+          >
+            {p.name} {record(p.wins, p.losses)}
+          </li>
+        ))}
+      </ul>
+      <p className="wr-rise mt-6 text-lg font-semibold" style={delay(1)}>
+        It was also your first pick {String(WRAPPED.witchDoctorFirstPicks)}{" "}
+        times.
+      </p>
+    </SlideFrame>
+  )
+}
+
+const Bans = () => {
+  const { bansAgainst } = WRAPPED
+  const [first, ...rest] = bansAgainst.top
+  return (
+    <SlideFrame
+      background="#121212"
+      color="#ffffff"
+      blobs={[{ color: "#ff3b3b33", size: 260, top: "-80px", right: "-100px" }]}
+      className="justify-center-safe"
+    >
+      <Kicker>Most banned against you</Kicker>
+      <p className="wr-rise mt-3 text-2xl font-bold" style={delay(0.1)}>
+        Opponents spent{" "}
+        <span className="text-[#ff3b3b]">{String(bansAgainst.total)} bans</span>{" "}
+        on {String(bansAgainst.distinctHeroes)} different heroes.
+      </p>
+      <div className="wr-pop relative mt-6" style={delay(0.35)}>
+        <HeroArt
+          id={first.hero}
+          className="w-full aspect-[16/9] rounded-2xl grayscale contrast-125"
+        />
+        <span className="absolute inset-0 grid place-items-center">
+          <span className="rotate-[-12deg] rounded-lg border-4 border-[#ff3b3b] px-3 text-4xl font-black uppercase tracking-widest text-[#ff3b3b] bg-black/40">
+            Banned
+          </span>
+        </span>
+      </div>
+      <p className="wr-rise mt-4 text-3xl font-black" style={delay(0.55)}>
+        {hero(first.hero).name}
+      </p>
+      <p
+        className="wr-rise text-lg font-semibold text-white/80"
+        style={delay(0.65)}
+      >
+        banned in {String(first.bans)} of {String(bansAgainst.games)} games.
+      </p>
+      <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2">
+        {rest.map((b, i) => (
+          <li
+            key={b.hero}
+            className="wr-rise flex items-baseline justify-between border-b border-white/15 pb-1"
+            style={delay(0.85 + i * 0.1)}
+          >
+            <span className="font-bold">{hero(b.hero).name}</span>
+            <span className="font-black text-[#ff3b3b]">{String(b.bans)}</span>
+          </li>
+        ))}
+      </ul>
+    </SlideFrame>
+  )
+}
+
+const BanMagnet = () => {
+  const m = WRAPPED.banMagnet
+  return (
+    <SlideFrame
+      background="linear-gradient(165deg, #7b2cff 0%, #3a0ca3 100%)"
+      color="#ffffff"
+      blobs={[
+        { color: "#ffe14d44", size: 200, bottom: "-50px", left: "-60px" },
+        { color: "#ff5ec433", size: 120, top: "60px", right: "-30px" },
+      ]}
+      className="justify-center-safe"
+    >
+      <Kicker>Ban magnet</Kicker>
+      <h2
+        className="wr-rise mt-3 text-5xl font-black tracking-tight leading-none text-[#ffe14d]"
+        style={delay(0.1)}
+      >
+        {m.name}
+      </h2>
+      <div className="mt-8 flex flex-col gap-3">
+        {m.heroes.map((id, i) => (
+          <div
+            key={id}
+            className="wr-rise flex items-center gap-4"
+            style={delay(0.3 + i * 0.15)}
+          >
+            <HeroArt id={id} className="h-14 w-24 rounded-lg" />
+            <span className="text-2xl font-black">{hero(id).name}</span>
+          </div>
+        ))}
+      </div>
+      <p className="wr-rise mt-8 text-2xl font-bold" style={delay(0.85)}>
+        Banned <span className="text-[#ffe14d]">{String(m.bans)} times</span>{" "}
+        between them.
+      </p>
+      <p className="wr-rise mt-3 text-2xl font-bold" style={delay(1.05)}>
+        When they got through:{" "}
+        <span className="text-[#ffe14d]">
+          {record(m.wins, m.games - m.wins)}
+        </span>
+        .
+      </p>
+      <p
+        className="wr-rise mt-6 text-base font-semibold text-white/80"
+        style={delay(1.25)}
+      >
+        Elder Titan alone went {record(m.elderTitan.wins, m.elderTitan.losses)}.
+      </p>
+    </SlideFrame>
+  )
+}
+
+const Roster = () => {
+  const { roster, standIns } = WRAPPED
+  const bestRate = roster.reduce((a, p) =>
+    p.wins / p.games > a.wins / a.games ? p : a,
+  )
+  const ironMan = roster.find(p => p.games === totals.games)
+  return (
+    <SlideFrame
+      background="#00c48c"
+      color="#00261b"
+      blobs={[{ color: "#ffffff44", size: 220, top: "-90px", right: "-80px" }]}
+    >
+      <Kicker>The squad</Kicker>
+      <h2
+        className="wr-rise mt-3 text-4xl font-black tracking-tight"
+        style={delay(0.1)}
+      >
+        Your top players
+      </h2>
+      <ol className="mt-6 flex flex-col gap-2.5">
+        {roster.map((p, i) => (
+          <li
+            key={p.name}
+            className="wr-rise grid grid-cols-[1fr_auto] items-center gap-x-3"
+            style={delay(0.25 + i * 0.08)}
+          >
+            <span className="font-black text-lg leading-tight truncate">
+              {p.name}
+              {p === bestRate && (
+                <span className="ml-2 rounded-full bg-[#00261b] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#00c48c] align-middle">
+                  Best win rate
+                </span>
+              )}
+              {p === ironMan && (
+                <span className="ml-2 rounded-full bg-white/70 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#00261b] align-middle">
+                  All {String(totals.games)}
+                </span>
+              )}
+            </span>
+            <span className="text-sm font-bold tabular-nums">
+              {record(p.wins, p.losses)} · {winRate(p.wins, p.losses)}
+            </span>
+            <span className="col-span-2 mt-1 h-1.5 rounded-full bg-[#00261b]/15">
+              <span
+                className="wr-grow block h-full rounded-full bg-[#00261b]"
+                style={{
+                  width: `${String((100 * p.games) / totals.games)}%`,
+                  ...delay(0.4 + i * 0.08),
+                }}
+              />
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="wr-rise mt-6 text-sm font-semibold" style={delay(1.1)}>
+        Bars show games played. Plus {String(standIns.players)} stand-ins who
+        filled {String(standIns.games)} slots — thank you.
+      </p>
+    </SlideFrame>
+  )
+}
+
+const Signatures = () => (
+  <SlideFrame
+    background="linear-gradient(170deg, #06122b 0%, #0b2a6b 100%)"
+    color="#ffffff"
+    className="justify-center-safe"
+  >
+    <Kicker>Signature heroes</Kicker>
+    <h2
+      className="wr-rise mt-3 text-3xl font-black tracking-tight"
+      style={delay(0.1)}
+    >
+      Everyone&apos;s best record
+    </h2>
+    <p
+      className="wr-rise text-sm font-semibold text-white/70"
+      style={delay(0.2)}
+    >
+      Heroes played at least 3 times
+    </p>
+    <ul className="mt-5 grid grid-cols-2 gap-3">
+      {WRAPPED.signatures.map((s, i) => (
+        <li
+          key={s.name}
+          className="wr-pop relative overflow-hidden rounded-xl"
+          style={delay(0.3 + i * 0.08)}
+        >
+          <HeroArt
+            id={s.hero}
+            className="w-full aspect-[16/10] [@media(max-height:720px)]:aspect-[2/1]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+          <span className="absolute right-1.5 top-1.5 whitespace-nowrap rounded-md bg-black/75 px-1.5 py-0.5 text-sm font-black tabular-nums">
+            {record(s.wins, s.losses)}
+          </span>
+          <div className="absolute inset-x-0 bottom-0 p-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#7cf6ff] truncate">
+              {s.name}
+            </p>
+            <p className="text-sm font-black leading-tight">
+              {hero(s.hero).name}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </SlideFrame>
+)
+
+const Pools = () => {
+  const { pools } = WRAPPED
+  const [widest] = pools
+  const max = widest.heroes
+  const perGame = pools.reduce((a, p) =>
+    p.heroes / p.games > a.heroes / a.games ? p : a,
+  )
+  return (
+    <SlideFrame
+      background="#ffe14d"
+      color="#1f1800"
+      blobs={[
+        { color: "#ff7a1a55", size: 200, bottom: "-70px", right: "-60px" },
+      ]}
+      className="justify-center-safe"
+    >
+      <Kicker>Hero pools</Kicker>
+      <p className="wr-rise mt-3 text-2xl font-bold" style={delay(0.1)}>
+        {widest.name} played
+      </p>
+      <p
+        className="wr-pop font-black leading-none tracking-tighter text-[clamp(72px,22vw,110px)]"
+        style={delay(0.25)}
+      >
+        <CountUp value={widest.heroes} ms={900} startAfter={0.25} />
+      </p>
+      <p className="wr-rise text-2xl font-bold" style={delay(0.4)}>
+        different heroes.
+      </p>
+      <ul className="mt-7 flex flex-col gap-2">
+        {pools.map((p, i) => (
+          <li
+            key={p.name}
+            className="wr-rise grid grid-cols-[7.5rem_1fr_auto] items-center gap-3 text-sm font-bold"
+            style={delay(0.55 + i * 0.07)}
+          >
+            <span className="truncate">{p.name}</span>
+            <span className="h-4 rounded-full bg-[#1f1800]/10">
+              <span
+                className="wr-grow block h-full rounded-full bg-[#1f1800]"
+                style={{
+                  width: `${String((100 * p.heroes) / max)}%`,
+                  ...delay(0.65 + i * 0.07),
+                }}
+              />
+            </span>
+            <span className="tabular-nums">{String(p.heroes)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="wr-rise mt-6 text-sm font-semibold" style={delay(1.3)}>
+        Most variety per game: {perGame.name}, {String(perGame.heroes)} heroes
+        in {String(perGame.games)} games.
+      </p>
+    </SlideFrame>
+  )
+}
+
+const FirstPicks = () => {
+  const fp = WRAPPED.firstPicks
+  return (
+    <SlideFrame
+      background="#ff3b6b"
+      color="#ffffff"
+      blobs={[
+        { color: "#ffffff33", size: 240, top: "-100px", left: "-80px" },
+        { color: "#1238ff44", size: 130, bottom: "30px", right: "-40px" },
+      ]}
+      className="justify-center-safe"
+    >
+      <Kicker>Draft identity</Kicker>
+      <h2
+        className="wr-rise mt-4 text-5xl font-black tracking-tight leading-[0.95]"
+        style={delay(0.1)}
+      >
+        Supports first.
+      </h2>
+      <p className="wr-rise mt-5 text-2xl font-bold" style={delay(0.3)}>
+        Your first pick was a support in{" "}
+        <span className="text-[#1d0030]">
+          {String(fp.support.games)} of {String(fp.games)}
+        </span>{" "}
+        drafts — and those games went{" "}
+        <span className="text-[#1d0030]">
+          {record(fp.support.wins, fp.support.games - fp.support.wins)}
+        </span>
+        .
+      </p>
+      <div
+        className="wr-rise mt-8 rounded-2xl bg-white/15 p-4"
+        style={delay(0.6)}
+      >
+        <p className="text-xs font-bold uppercase tracking-widest text-white/80">
+          Most common first pick
+        </p>
+        <p className="mt-1 text-2xl font-black">{fp.topPlayer.name}</p>
+        <p className="text-base font-semibold">
+          {String(fp.topPlayer.count)} of the {String(fp.topPlayer.gamesPlayed)}{" "}
+          games {fp.topPlayer.name} played ·{" "}
+          {record(fp.topPlayer.wins, fp.topPlayer.count - fp.topPlayer.wins)}
+        </p>
+      </div>
+      <div
+        className="wr-rise mt-3 flex items-center gap-3 rounded-2xl bg-white/15 p-4"
+        style={delay(0.8)}
+      >
+        <HeroArt id={fp.topHero.hero} className="h-12 w-20 rounded-lg" />
+        <p className="text-base font-semibold">
+          <span className="font-black">{hero(fp.topHero.hero).name}</span>{" "}
+          opened {String(fp.topHero.count)} drafts and went{" "}
+          {record(fp.topHero.wins, fp.topHero.count - fp.topHero.wins)}.
+        </p>
+      </div>
+    </SlideFrame>
+  )
+}
+
+const Universe = () => {
+  const u = WRAPPED.heroUniverse
+  return (
+    <SlideFrame
+      background="#111827"
+      color="#ffffff"
+      className="justify-center-safe"
+    >
+      <Kicker>The hero universe</Kicker>
+      <p
+        className="wr-pop mt-4 font-black leading-none tracking-tighter text-[clamp(64px,20vw,100px)] text-[#c6f432]"
+        style={delay(0.15)}
+      >
+        {String(u.contested)}
+        <span className="text-white/40 text-[0.45em]">/{String(u.total)}</span>
+      </p>
+      <p className="wr-rise mt-2 text-xl font-bold" style={delay(0.35)}>
+        heroes showed up in your drafts, picked or banned by someone. You played{" "}
+        {String(u.sharkPicked)} of them.
+      </p>
+      <p
+        className="wr-rise mt-7 text-sm font-bold uppercase tracking-widest text-white/70"
+        style={delay(0.55)}
+      >
+        Nobody touched these {String(u.untouched.length)}
+      </p>
+      <ul className="mt-3 grid grid-cols-4 gap-2">
+        {u.untouched.map((id, i) => (
+          <li key={id} className="wr-pop" style={delay(0.65 + i * 0.06)}>
+            <HeroArt
+              id={id}
+              className="w-full aspect-[16/10] rounded-md grayscale opacity-70"
+            />
+            <p className="mt-1 text-[10px] font-semibold leading-tight text-white/70">
+              {hero(id).name}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </SlideFrame>
+  )
+}
+
+const NeverPlayed = () => {
+  const n = WRAPPED.bannedNeverPlayed
+  return (
+    <SlideFrame
+      background="linear-gradient(170deg, #1a2e05 0%, #0b1400 100%)"
+      color="#ecfccb"
+      blobs={[
+        { color: "#84cc1633", size: 240, bottom: "-80px", left: "-80px" },
+      ]}
+      className="justify-center-safe"
+    >
+      <Kicker>The one you feared</Kicker>
+      <h2
+        className="wr-rise mt-4 text-5xl font-black tracking-tight leading-[0.95]"
+        style={delay(0.1)}
+      >
+        Banned {String(n.bans)} times.
+        <span className="block text-[#a3e635]">Picked 0.</span>
+      </h2>
+      <div className="wr-pop mt-7" style={delay(0.4)}>
+        <HeroArt id={n.hero} className="w-full aspect-[16/9] rounded-2xl" />
+      </div>
+      <p className="wr-rise mt-6 text-xl font-bold" style={delay(0.65)}>
+        {hero(n.hero).name} was the hero you banned most and never played.
+      </p>
+      <p className="wr-rise mt-3 text-xl font-bold" style={delay(0.85)}>
+        The {String(n.wins + n.losses)} times it got through, you went{" "}
+        <span className="text-[#a3e635]">{record(n.wins, n.losses)}</span>.
+      </p>
+    </SlideFrame>
+  )
+}
+
+const Playoffs = () => (
+  <SlideFrame
+    background="linear-gradient(170deg, #1238ff 0%, #06122b 100%)"
+    color="#ffffff"
+  >
+    <Kicker>S48 playoffs</Kicker>
+    <h2
+      className="wr-rise mt-3 text-4xl [@media(max-height:720px)]:text-3xl font-black tracking-tight leading-tight"
+      style={delay(0.1)}
+    >
+      Lost round 1. Then won four series in a row.
+    </h2>
+    <ol className="mt-7 [@media(max-height:720px)]:mt-4 flex flex-col gap-3 [@media(max-height:720px)]:gap-2">
+      {WRAPPED.playoffs.map((s, i) => {
+        const wins = s.games.filter(Boolean).length
+        const losses = s.games.length - wins
+        const final = s.stage === "Grand final"
+        return (
+          <li
+            key={`${s.stage}-${s.date}`}
+            className={`wr-rise rounded-xl p-3 [@media(max-height:720px)]:py-2 ${final ? "bg-[#c6f432] text-[#0f1a00]" : "bg-white/10"}`}
+            style={delay(0.3 + i * 0.15)}
+          >
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-widest opacity-75">
+                {s.stage} · {s.date}
+              </p>
+              <p className="text-xl font-black tabular-nums">
+                {record(wins, losses)}
+              </p>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="min-w-0 font-bold leading-tight">vs {s.opponent}</p>
+              <span
+                className="flex shrink-0 gap-1"
+                aria-label={s.games.map(w => (w ? "W" : "L")).join(" ")}
+              >
+                {s.games.map((w, g) => (
+                  <span
+                    key={g}
+                    aria-hidden="true"
+                    className={`grid h-5 w-5 place-items-center rounded text-[10px] font-black ${
+                      w
+                        ? final
+                          ? "bg-[#0f1a00] text-[#c6f432]"
+                          : "bg-[#c6f432] text-[#0f1a00]"
+                        : final
+                          ? "bg-[#0f1a00]/20"
+                          : "bg-white/20"
+                    }`}
+                  >
+                    {w ? "W" : "L"}
+                  </span>
+                ))}
+              </span>
+            </div>
+          </li>
+        )
+      })}
+    </ol>
+  </SlideFrame>
+)
+
+const CONFETTI = ["#1238ff", "#ff3b6b", "#ffffff", "#00c48c", "#7b2cff"]
+
+const Champions = () => {
+  const final = WRAPPED.playoffs[WRAPPED.playoffs.length - 1]
+  const downBy = final.games.findIndex(Boolean)
+  const wonAfter = final.games.length - downBy
+  return (
+    <SlideFrame
+      background="linear-gradient(165deg, #ffe14d 0%, #ffb300 55%, #ff7a1a 100%)"
+      color="#1f0e00"
+      className="justify-center-safe text-center items-center"
+    >
+      {Array.from({ length: 22 }, (_, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="wr-fall absolute top-0 block h-3 w-2 rounded-sm"
+          style={{
+            left: `${String((i * 47) % 100)}%`,
+            background: CONFETTI[i % CONFETTI.length],
+            animationDelay: `${String((i * 0.37) % 3.2)}s`,
+            animationDuration: `${String(2.6 + (i % 5) * 0.35)}s`,
+          }}
+        />
+      ))}
+      <p className="wr-rise text-xl font-bold" style={delay(0.1)}>
+        Down 0–{String(downBy)} in the grand final vs {final.opponent}.
+      </p>
+      <p className="wr-rise mt-2 text-xl font-bold" style={delay(0.5)}>
+        Won the next {wonAfter === 3 ? "three" : String(wonAfter)}.
+      </p>
+      <div className="wr-pop mt-10" style={delay(0.9)}>
+        <p className="text-7xl" aria-hidden="true">
+          🏆
+        </p>
+        <p className="mt-4 text-sm font-black uppercase tracking-[0.3em]">
+          AD2L Season 48
+        </p>
+        <h2 className="font-black leading-[0.9] tracking-tighter text-[clamp(48px,15vw,76px)]">
+          Challenger
+          <span className="block">Champions</span>
+        </h2>
+      </div>
+    </SlideFrame>
+  )
+}
+
+const Summary = ({ onReplay }: { onReplay: () => void }) => {
+  const [copied, setCopied] = useState(false)
+  const [topHero] = WRAPPED.topHeroes
+  const [topBan] = WRAPPED.bansAgainst.top
+
+  const share = async () => {
+    const url = `${window.location.origin}/wrapped/sharkhorse`
+    // `navigator.share` is missing on most desktop browsers, despite the DOM
+    // types declaring it unconditionally.
+    const nav = navigator as Partial<Navigator>
+    if (nav.share) {
+      try {
+        await nav.share({ title: "Sharkhorse Wrapped", url })
+      } catch {
+        // Dismissing the share sheet rejects; nothing to do.
+      }
+      return
+    }
+    await navigator.clipboard.writeText(url)
+    setCopied(true)
+  }
+
+  const stats: [string, string][] = [
+    ["Games", String(totals.games)],
+    ["Record", record(totals.wins, totals.losses)],
+    ["Win rate", winRate(totals.wins, totals.losses)],
+    ["Minutes", totals.minutes.toLocaleString("en-US")],
+    ["Top hero", hero(topHero.hero).name],
+    ["Most banned", hero(topBan.hero).name],
+    ["First pick", WRAPPED.firstPicks.topPlayer.name],
+    ["S48", "Champions"],
+  ]
+
+  return (
+    <SlideFrame
+      background="linear-gradient(160deg, #06122b 0%, #0b2a6b 60%, #1238ff 100%)"
+      color="#ffffff"
+      className="justify-center-safe"
+    >
+      <div
+        className="wr-pop rounded-3xl bg-[#c6f432] p-5 text-[#0f1a00] shadow-2xl"
+        style={delay(0.1)}
+      >
+        <p className="text-xs font-black uppercase tracking-[0.25em]">
+          {WRAPPED.seasonsLabel}
+        </p>
+        <p className="mt-1 text-4xl font-black tracking-tight">
+          Sharkhorse Wrapped
+        </p>
+        <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
+          {stats.map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-[10px] font-bold uppercase tracking-widest opacity-70">
+                {label}
+              </dt>
+              <dd className="text-lg font-black leading-tight truncate">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="wr-rise mt-6 flex gap-3" style={delay(0.5)}>
+        <button
+          type="button"
+          onClick={() => void share()}
+          className="flex-1 rounded-full bg-white py-3 text-base font-black text-[#06122b]"
+        >
+          {copied ? "Link copied" : "Share"}
+        </button>
+        <button
+          type="button"
+          onClick={onReplay}
+          className="flex-1 rounded-full border-2 border-white py-3 text-base font-black"
+        >
+          Watch again
+        </button>
+      </div>
+    </SlideFrame>
+  )
+}
+
+export type SlideProps = { onReplay: () => void }
+
+/** In story order. `label` names the slide for screen readers. */
+export const SLIDES: {
+  label: string
+  render: (props: SlideProps) => ReactElement
+}[] = [
+  { label: "Sharkhorse Wrapped", render: () => <Cover /> },
+  { label: "Minutes played", render: () => <Time /> },
+  { label: "Record", render: () => <Record /> },
+  { label: "Top heroes", render: () => <TopHeroes /> },
+  { label: "Number one hero", render: () => <TopHero /> },
+  { label: "Most banned against", render: () => <Bans /> },
+  { label: "Ban magnet", render: () => <BanMagnet /> },
+  { label: "Players", render: () => <Roster /> },
+  { label: "Signature heroes", render: () => <Signatures /> },
+  { label: "Hero pools", render: () => <Pools /> },
+  { label: "First picks", render: () => <FirstPicks /> },
+  { label: "Heroes contested", render: () => <Universe /> },
+  { label: "Banned, never played", render: () => <NeverPlayed /> },
+  { label: "S48 playoffs", render: () => <Playoffs /> },
+  { label: "Champions", render: () => <Champions /> },
+  { label: "Summary", render: props => <Summary {...props} /> },
+]
