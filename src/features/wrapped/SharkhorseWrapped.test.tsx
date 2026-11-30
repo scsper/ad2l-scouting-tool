@@ -103,6 +103,15 @@ describe("SharkhorseWrapped", () => {
     expect(screen.getAllByText("n/a")).toHaveLength(2)
   })
 
+  it("totals camps stacked across seasons", async () => {
+    const n = SLIDES.findIndex(s => s.label === "Camps stacked") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
+    await findSlide("Camps stacked", n)
+    // 241 in S46 + 141 in S47 + 279 in S48.
+    expect(screen.getAllByText("661").length).toBeGreaterThan(0)
+    expect(screen.getByText(/in 67 games/)).toBeInTheDocument()
+  })
+
   it("falls back to the first card for a slide that doesn't exist", async () => {
     renderAt("/wrapped/sharkhorse?slide=99")
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
@@ -157,6 +166,15 @@ describe("sharkhorse-wrapped-data", () => {
         expect(s.dewardGames).toBeLessThanOrEqual(s.games)
       }
     }
+  })
+
+  it("splits the team's camps stacked exactly among its players", () => {
+    const { players, standIns, team } = WRAPPED.campsStacked
+    team.forEach((season, i) => {
+      const byPlayer = players.reduce((a, p) => a + p.seasons[i].stacked, 0)
+      expect(byPlayer + standIns[i].stacked).toBe(season.stacked)
+      expect(season.dataGames).toBeLessThanOrEqual(season.games)
+    })
   })
 
   it("has art for every hero a slide names", () => {
