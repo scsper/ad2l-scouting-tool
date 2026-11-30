@@ -1617,6 +1617,78 @@ const Blackacre = () => {
   )
 }
 
+const ThankYou = ({
+  name,
+  at,
+  note,
+  children,
+}: PropsWithChildren<{ name: string; at: number; note?: string }>) => (
+  <li
+    className="wr-rise rounded-2xl bg-white/12 px-4 py-3 [@media(max-height:720px)]:py-2"
+    style={delay(at)}
+  >
+    <p className="text-2xl [@media(max-height:720px)]:text-xl font-black leading-tight">
+      {name}
+    </p>
+    <p className="mt-0.5 text-[15px] [@media(max-height:720px)]:text-sm font-semibold leading-snug">
+      {children}
+    </p>
+    {note && (
+      <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#fecdd3]">
+        {note}
+      </p>
+    )}
+  </li>
+)
+
+const DotaWives = () => {
+  const m = WRAPPED.marosoS48
+  return (
+    <SlideFrame
+      background="linear-gradient(170deg, #fb7185 0%, #be123c 55%, #4c0519 100%)"
+      color="#fff1f2"
+      blobs={[
+        { color: "#ffffff1f", size: 200, top: "-70px", right: "-70px" },
+        { color: "#fda4af33", size: 140, bottom: "-40px", left: "-50px" },
+      ]}
+      className="justify-center-safe"
+    >
+      <Kicker>Thank you</Kicker>
+      <h2
+        className="wr-rise mt-2 whitespace-nowrap text-[clamp(26px,8.5vw,44px)] font-black tracking-tight"
+        style={delay(0.1)}
+      >
+        To the Dota wives <span aria-hidden="true">❤️</span>
+      </h2>
+      <ol className="mt-5 [@media(max-height:720px)]:mt-3 flex flex-col gap-3 [@media(max-height:720px)]:gap-2">
+        <ThankYou name="Jess" at={0.3}>
+          For letting Scott captain this team for the full year, and for being a
+          supportive, listening ear.
+        </ThankYou>
+        <ThankYou
+          name="Emma"
+          at={0.5}
+          note={`Maroso: ${String(m.games)} of ${String(m.of)} S48 games, all ${String(m.grandFinal.played)} in the grand final`}
+        >
+          For watching Henry and letting Maroso stand in for half of Season 48,
+          including the grand finals.
+        </ThankYou>
+        <ThankYou name="Haley" at={0.7}>
+          For skillfully extracting Blackacre from her family&apos;s
+          Thanksgiving so he could play in the best of 5.
+        </ThankYou>
+      </ol>
+      <p
+        className="wr-rise mt-5 [@media(max-height:720px)]:mt-3 text-base [@media(max-height:720px)]:text-sm font-bold leading-snug"
+        style={delay(0.95)}
+      >
+        Thank you all for the sacrifices and patience you had with your husbands
+        as they enjoyed this game together!
+      </p>
+    </SlideFrame>
+  )
+}
+
 const Summary = ({ onReplay }: { onReplay: () => void }) => {
   const [copied, setCopied] = useState(false)
   const [topHero] = WRAPPED.topHeroes
@@ -1729,5 +1801,6 @@ export const SLIDES: {
   { label: "S48 playoffs", render: () => <S48Playoffs /> },
   { label: "Champions", render: () => <Champions /> },
   { label: "Death is my bitch", render: () => <Blackacre /> },
+  { label: "To the Dota wives", render: () => <DotaWives /> },
   { label: "Summary", render: props => <Summary {...props} /> },
 ]
