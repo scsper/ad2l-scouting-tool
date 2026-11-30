@@ -13,6 +13,10 @@
  * The titles are the one thing the database cannot say: they come from the
  * AD2L playon brackets (Challenger champions in S47 and S48). S47's first
  * playoff series was a 9 to 5 Guys forfeit, so it carries no games.
+ *
+ * `pubStacks` is not league data either: it comes from each regular's full
+ * OpenDota match history as of 2026-11-30 — matchmaking pubs (normal and
+ * ranked), Turbo excluded, "together" meaning the same side of the same match.
  */
 
 export const WRAPPED = {
@@ -837,6 +841,123 @@ export const WRAPPED = {
       ],
     },
   ],
+  pubStacks: {
+    firstTogether: "2022-01-09",
+    sizes: [
+      {
+        size: 2,
+        y2026: {
+          games: 651,
+          wins: 337,
+        },
+        allTime: {
+          games: 2227,
+          wins: 1159,
+        },
+      },
+      {
+        size: 3,
+        y2026: {
+          games: 287,
+          wins: 138,
+        },
+        allTime: {
+          games: 517,
+          wins: 251,
+        },
+      },
+      {
+        size: 4,
+        y2026: {
+          games: 78,
+          wins: 44,
+        },
+        allTime: {
+          games: 106,
+          wins: 53,
+        },
+      },
+      {
+        size: 5,
+        y2026: {
+          games: 43,
+          wins: 20,
+        },
+        allTime: {
+          games: 49,
+          wins: 21,
+        },
+      },
+    ],
+    pairs: [
+      {
+        players: ["the aeroman", "FishC"],
+        y2026: {
+          games: 365,
+          wins: 192,
+        },
+        allTime: {
+          games: 585,
+          wins: 298,
+        },
+      },
+      {
+        players: ["scsper", "Blackacre"],
+        y2026: {
+          games: 274,
+          wins: 137,
+        },
+        allTime: {
+          games: 405,
+          wins: 199,
+        },
+      },
+      {
+        players: ["scsper", "Alca"],
+        y2026: {
+          games: 263,
+          wins: 123,
+        },
+        allTime: {
+          games: 1003,
+          wins: 482,
+        },
+      },
+      {
+        players: ["scsper", "Maroso"],
+        y2026: {
+          games: 258,
+          wins: 139,
+        },
+        allTime: {
+          games: 1208,
+          wins: 649,
+        },
+      },
+      {
+        players: ["the aeroman", "scsper"],
+        y2026: {
+          games: 179,
+          wins: 88,
+        },
+        allTime: {
+          games: 223,
+          wins: 104,
+        },
+      },
+      {
+        players: ["scsper", "FishC"],
+        y2026: {
+          games: 131,
+          wins: 64,
+        },
+        allTime: {
+          games: 149,
+          wins: 70,
+        },
+      },
+    ],
+  },
   playoffs: {
     S47: [
       {
