@@ -144,6 +144,7 @@ describe("SharkhorseWrapped", () => {
       within(slide).getByRole("heading", { name: "Death is my bitch" }),
     ).toBeInTheDocument()
     expect(within(slide).getByAltText("Wraith King")).toBeInTheDocument()
+    expect(slide).not.toHaveTextContent("Reincarnation")
     expect(slide).toHaveTextContent("28 of 30 games on the offlane, 19–9")
     expect(slide).toHaveTextContent("Underlord in the game-5 decider")
   })

@@ -1473,7 +1473,7 @@ const Blackacre = () => {
     >
       <Kicker>Blackacre</Kicker>
       <h2
-        className="wr-rise mt-2 font-black leading-[0.95] tracking-tight text-[clamp(40px,12vw,56px)] [@media(max-height:720px)]:text-[38px]"
+        className="wr-rise mt-2 whitespace-nowrap font-black leading-none tracking-tight text-[clamp(26px,10vw,50px)]"
         style={delay(0.1)}
       >
         Death is my bitch
@@ -1483,9 +1483,6 @@ const Blackacre = () => {
           id={WRAITH_KING}
           className="w-full aspect-[16/9] [@media(max-height:720px)]:aspect-[2/1] rounded-2xl ring-2 ring-[#4ade80]/60 shadow-[0_0_40px_rgba(74,222,128,0.35)]"
         />
-        <span className="absolute bottom-2 left-2 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-[#4ade80]">
-          {hero(WRAITH_KING).name} · Reincarnation
-        </span>
       </div>
       <ol className="ml-2 mt-6 [@media(max-height:720px)]:mt-4 flex flex-col gap-4 [@media(max-height:720px)]:gap-3 border-l-2 border-[#4ade80]/40 pl-4">
         <TimelineStep when="February 2026" at={0.55}>
