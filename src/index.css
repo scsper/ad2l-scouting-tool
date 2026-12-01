@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* A desktop with a mouse: the one place a story should sit in a framed card.
+   Width alone is the wrong test — a foldable's inner screen or Chrome's
+   "desktop site" mode is wide but still a touch screen held in the hand. */
+@custom-variant desk (@media (hover: hover) and (pointer: fine) and (min-width: 768px));
+/* Its exact inverse. Spelled out because `not-desk:` is not generated for a
+   custom media variant. */
+@custom-variant nodesk (@media not all and (hover: hover) and (pointer: fine) and (min-width: 768px));
+
 body {
   margin: 0;
   font-family:

@@ -41,7 +41,7 @@ const Cover = () => (
   >
     <Kicker>AD2L · Seasons 46, 47 &amp; 48</Kicker>
     <div>
-      <h1 className="font-black leading-[0.85] tracking-tighter text-[clamp(64px,22vw,104px)]">
+      <h1 className="font-black leading-[0.85] tracking-tighter text-[clamp(64px,22cqw,104px)]">
         <span className="wr-rise block" style={delay(0.15)}>
           SHARK
         </span>
@@ -83,7 +83,7 @@ const Time = () => (
       Together you spent
     </p>
     <p
-      className="wr-pop font-black tracking-tighter leading-none text-[clamp(72px,24vw,120px)]"
+      className="wr-pop font-black tracking-tighter leading-none text-[clamp(72px,24cqw,120px)]"
       style={delay(0.25)}
     >
       <CountUp value={totals.minutes} startAfter={0.25} />
@@ -133,7 +133,7 @@ const Record = () => {
     >
       <Kicker>The record</Kicker>
       <p
-        className="wr-pop mt-4 font-black tracking-tighter leading-none text-[clamp(84px,28vw,140px)]"
+        className="wr-pop mt-4 font-black tracking-tighter leading-none text-[clamp(84px,28cqw,140px)]"
         style={delay(0.15)}
       >
         {record(totals.wins, totals.losses)}
@@ -503,7 +503,7 @@ const Pools = () => {
         {widest.name} played
       </p>
       <p
-        className="wr-pop font-black leading-none tracking-tighter text-[clamp(72px,22vw,110px)]"
+        className="wr-pop font-black leading-none tracking-tighter text-[clamp(72px,22cqw,110px)]"
         style={delay(0.25)}
       >
         <CountUp value={widest.heroes} ms={900} startAfter={0.25} />
@@ -691,7 +691,7 @@ const WardHeadline = ({
     <>
       <Kicker>{kicker}</Kicker>
       <p
-        className="wr-pop mt-3 font-black leading-none tracking-tighter text-[clamp(64px,20vw,100px)]"
+        className="wr-pop mt-3 font-black leading-none tracking-tighter text-[clamp(64px,20cqw,100px)]"
         style={delay(0.15)}
       >
         <CountUp value={obs + sen} startAfter={0.15} />
@@ -870,7 +870,7 @@ const CampsStacked = () => {
     >
       <Kicker>Jungle duty</Kicker>
       <p
-        className="wr-pop mt-3 font-black leading-none tracking-tighter text-[clamp(64px,20vw,100px)] [@media(max-height:720px)]:text-[60px] text-[#fbbf24]"
+        className="wr-pop mt-3 font-black leading-none tracking-tighter text-[clamp(64px,20cqw,100px)] [@media(max-height:720px)]:text-[60px] text-[#fbbf24]"
         style={delay(0.15)}
       >
         <CountUp value={total} startAfter={0.15} />
@@ -1075,7 +1075,7 @@ const PubsTogether = () => {
     >
       <Kicker>Off the clock</Kicker>
       <p
-        className="wr-pop mt-3 font-black leading-none tracking-tighter text-[clamp(64px,20vw,100px)] [@media(max-height:720px)]:text-[60px] text-[#c6f432]"
+        className="wr-pop mt-3 font-black leading-none tracking-tighter text-[clamp(64px,20cqw,100px)] [@media(max-height:720px)]:text-[60px] text-[#c6f432]"
         style={delay(0.15)}
       >
         <CountUp value={y2026} startAfter={0.15} />
@@ -1204,7 +1204,7 @@ const Teamfights = () => {
     >
       <Kicker>Teamfights</Kicker>
       <p
-        className="wr-pop mt-2 font-black leading-none tracking-tighter text-[clamp(56px,17vw,88px)] [@media(max-height:720px)]:text-[52px] text-[#fdba74]"
+        className="wr-pop mt-2 font-black leading-none tracking-tighter text-[clamp(56px,17cqw,88px)] [@media(max-height:720px)]:text-[52px] text-[#fdba74]"
         style={delay(0.15)}
       >
         <CountUp value={total.fights} startAfter={0.15} />
@@ -1310,7 +1310,7 @@ const MeteorHammer = () => {
     >
       <Kicker>Meteor Hammer</Kicker>
       <h2
-        className="wr-rise mt-2 whitespace-nowrap text-[clamp(26px,8.5vw,44px)] font-black tracking-tight"
+        className="wr-rise mt-2 whitespace-nowrap text-[clamp(26px,8.5cqw,44px)] font-black tracking-tight"
         style={delay(0.1)}
       >
         We got places to be
@@ -1467,7 +1467,7 @@ const Universe = () => {
     >
       <Kicker>The hero universe</Kicker>
       <p
-        className="wr-pop mt-4 font-black leading-none tracking-tighter text-[clamp(64px,20vw,100px)] text-[#c6f432]"
+        className="wr-pop mt-4 font-black leading-none tracking-tighter text-[clamp(64px,20cqw,100px)] text-[#c6f432]"
         style={delay(0.15)}
       >
         {String(u.contested)}
@@ -1571,7 +1571,7 @@ const WeirdestGame = () => {
         {g.season} · {g.date} · Game 2 vs {g.opponent}
       </Kicker>
       <h2
-        className="wr-rise mt-2 whitespace-nowrap text-[clamp(24px,8vw,36px)] font-black tracking-tight"
+        className="wr-rise mt-2 whitespace-nowrap text-[clamp(24px,8cqw,36px)] font-black tracking-tight"
         style={delay(0.1)}
       >
         <span aria-hidden="true">🌪️ </span>The weirdest game
@@ -1813,7 +1813,7 @@ const Champions = () => {
         <p className="mt-3 text-3xl font-black italic tracking-tight">
           Back-to-back
         </p>
-        <h2 className="font-black leading-[0.9] tracking-tighter text-[clamp(48px,15vw,76px)]">
+        <h2 className="font-black leading-[0.9] tracking-tighter text-[clamp(48px,15cqw,76px)]">
           Challenger
           <span className="block">Champions</span>
         </h2>
@@ -1850,7 +1850,7 @@ const Blackacre = () => {
     >
       <Kicker>Blackacre</Kicker>
       <h2
-        className="wr-rise mt-2 whitespace-nowrap font-black leading-none tracking-tight text-[clamp(26px,10vw,50px)]"
+        className="wr-rise mt-2 whitespace-nowrap font-black leading-none tracking-tight text-[clamp(26px,10cqw,50px)]"
         style={delay(0.1)}
       >
         Death is my bitch
@@ -1918,7 +1918,7 @@ const DotaWives = () => {
     >
       <Kicker>Thank you</Kicker>
       <h2
-        className="wr-rise mt-2 whitespace-nowrap text-[clamp(26px,8.5vw,44px)] font-black tracking-tight"
+        className="wr-rise mt-2 whitespace-nowrap text-[clamp(26px,8.5cqw,44px)] font-black tracking-tight"
         style={delay(0.1)}
       >
         To the Dota wives <span aria-hidden="true">❤️</span>
