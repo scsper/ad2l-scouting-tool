@@ -140,7 +140,8 @@ const firstHex = (background: string) =>
  *
  * The padding adds the phone's safe-area insets, because on this page the card
  * runs edge to edge — under the notch and the home indicator — and the content
- * still has to clear them.
+ * still has to clear them. On a wide touch screen (a foldable, a tablet) the
+ * colour fills the screen but the content stays a phone-width column.
  */
 export const SlideFrame = ({
   background,
@@ -184,7 +185,7 @@ export const SlideFrame = ({
         />
       ))}
       <div
-        className={`relative h-full overflow-y-auto px-7 pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] flex flex-col ${className}`}
+        className={`relative mx-auto h-full w-full max-w-[520px] overflow-y-auto px-7 pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] flex flex-col ${className}`}
       >
         {children}
       </div>

@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router"
 import { SLIDES } from "./slides"
 import { WRAPPED } from "./sharkhorse-wrapped-data"
 import { TintContext } from "./wrapped-ui"
+import { canGoFullscreen, layoutZoom, setMeta } from "./viewport"
 import "./wrapped.css"
 
 const CDN =
@@ -11,53 +12,6 @@ const CDN =
 
 const SWIPE_PX = 50
 
-/**
- * Sets a `<meta name>` (creating it if the page has none) and returns how to
- * put it back, so the recap's phone tweaks never leak into the rest of the app.
- */
-function setMeta(name: string, content: string): () => void {
-  let el = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
-  const created = el === null
-  if (el === null) {
-    el = document.createElement("meta")
-    el.name = name
-    document.head.appendChild(el)
-  }
-  const meta = el
-  const previous = meta.content
-  meta.content = content
-  return () => {
-    if (created) meta.remove()
-    else meta.content = previous
-  }
-}
-
-/**
- * Phones are the only place the browser's own fullscreen is worth asking for:
- * on a desktop the card is a fixed-size frame and fullscreen just adds black.
- * iPhone Safari has no element fullscreen at all, so this is false there and
- * the page falls back to running edge to edge under tinted bars.
- */
-function canGoFullscreen(): boolean {
-  const doc = document as Partial<Document>
-  const win = window as Partial<Window>
-  return (
-    doc.fullscreenEnabled === true &&
-    win.matchMedia?.("(pointer: coarse)").matches === true
-  )
-}
-
-/**
- * Sharkhorse's S46–S48 recap, told as a run of story cards.
- *
- * Public on purpose: it is mounted outside the auth shell and reads nothing but
- * the frozen numbers in `sharkhorse-wrapped-data.ts`, so a link pasted into a
- * team chat opens for people who have never signed in.
- *
- * The slide lives in `?slide=` (1-based) so a refresh, or a link to one card,
- * lands where it points. It is replaced rather than pushed: back should leave
- * the recap, not step through sixteen cards of history.
- */
 export const SharkhorseWrapped = () => {
   const [params, setParams] = useSearchParams()
   const requested = Number(params.get("slide") ?? "1") - 1
@@ -69,6 +23,17 @@ export const SharkhorseWrapped = () => {
   const [tint, setTint] = useState<string | null>(null)
   const [fullscreenOk] = useState(canGoFullscreen)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [zoom, setZoom] = useState(layoutZoom)
+
+  useEffect(() => {
+    const onResize = () => {
+      setZoom(layoutZoom())
+    }
+    window.addEventListener("resize", onResize)
+    return () => {
+      window.removeEventListener("resize", onResize)
+    }
+  }, [])
   const triedFullscreen = useRef(false)
 
   // Run the card edge to edge on phones (under the notch and home indicator),
@@ -205,7 +170,18 @@ export const SharkhorseWrapped = () => {
 
   return (
     <TintContext value={setTint}>
-      <div className="fixed inset-0 z-50 flex items-center justify-center gap-6 bg-black text-white select-none">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center gap-6 bg-black text-white select-none"
+        style={
+          zoom === 1
+            ? undefined
+            : {
+                zoom,
+                width: `${String(100 / zoom)}vw`,
+                height: `${String(100 / zoom)}vh`,
+              }
+        }
+      >
         <NavButton
           direction="previous"
           disabled={index === 0}
@@ -218,12 +194,15 @@ export const SharkhorseWrapped = () => {
           role="region"
           aria-roledescription="slide"
           aria-label={`${slide.label} (${String(index + 1)} of ${String(SLIDES.length)})`}
-          className="relative h-dvh w-full cursor-pointer overflow-hidden md:h-[min(92dvh,880px)] md:w-auto md:aspect-[9/16] md:rounded-[28px] md:shadow-2xl md:ring-1 md:ring-white/10"
+          className="@container relative h-full w-full cursor-pointer overflow-hidden desk:h-[min(92dvh,880px)] desk:w-auto desk:aspect-[9/16] desk:rounded-[28px] desk:shadow-2xl desk:ring-1 desk:ring-white/10"
           onClick={onTap}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >
-          {/* Keyed so each card remounts and replays its entrance. */}
+          {/* Keyed so each card remounts and replays its entrance. Slide type
+            is sized in cqw (this card's width), not vw: under a zoomed-out
+            "desktop site" layout, or in the desktop frame, the viewport is not
+            the card. */}
           <div key={index} className="absolute inset-0">
             {slide.render({
               onReplay: () => {
@@ -277,7 +256,7 @@ export const SharkhorseWrapped = () => {
   )
 }
 
-/** Desktop-only arrows; on a phone the card itself is the control. */
+/** Mouse-only arrows; on a touch screen the card itself is the control. */
 const NavButton = ({
   direction,
   disabled,
@@ -292,7 +271,7 @@ const NavButton = ({
     aria-label={direction === "next" ? "Next slide" : "Previous slide"}
     disabled={disabled}
     onClick={onClick}
-    className="max-md:sr-only grid h-12 w-12 place-items-center rounded-full bg-white/10 text-2xl text-white transition hover:bg-white/20 disabled:opacity-0"
+    className="nodesk:sr-only grid h-12 w-12 place-items-center rounded-full bg-white/10 text-2xl text-white transition hover:bg-white/20 disabled:opacity-0"
   >
     {direction === "next" ? "→" : "←"}
   </button>
