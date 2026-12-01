@@ -197,6 +197,17 @@ describe("SharkhorseWrapped", () => {
     expect(lists[1]).toHaveTextContent("the aeroman502 65%")
   })
 
+  it("shows Elder Titan's ban count in the same red as the others", async () => {
+    const n = SLIDES.findIndex(s => s.label === "Most banned against") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
+    const slide = await findSlide("Most banned against", n)
+    const et = within(slide).getByText("53")
+    const lifestealer = within(slide).getByText("20")
+    expect(et.className).toContain("text-[#ff3b3b]")
+    expect(et.className).toBe(lifestealer.className)
+    expect(et.closest("p")).toHaveTextContent("banned in 53 of 66 games.")
+  })
+
   it("falls back to the first card for a slide that doesn't exist", async () => {
     renderAt("/wrapped/sharkhorse?slide=99")
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
