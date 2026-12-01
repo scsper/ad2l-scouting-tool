@@ -27,6 +27,10 @@
  * on the victim in the last 17 s). Checked against the 123 deaths whose log
  * carries the game's own assist list: it finds 366 of 368 credited heroes,
  * adds 12 extra, and gets the exact set right on 109 of the 123.
+ *
+ * `meteorHammer` counts purchases from OpenDota's purchase logs (67 games)
+ * and Meteor Hammer damage to towers from the S47–S48 replay logs; S46 has no
+ * replays, so its damage is null rather than zero.
  */
 
 export const WRAPPED = {
@@ -1204,6 +1208,44 @@ export const WRAPPED = {
       ],
     },
   },
+  meteorHammer: {
+    seasons: [
+      {
+        label: "S46",
+        bought: 2,
+        towerDamage: null,
+        otherBuildingDamage: null,
+      },
+      {
+        label: "S47",
+        bought: 1,
+        towerDamage: 2053,
+        otherBuildingDamage: 319,
+      },
+      {
+        label: "S48",
+        bought: 8,
+        towerDamage: 15543,
+        otherBuildingDamage: 7588,
+      },
+    ],
+    buyers: [
+      {
+        name: "the aeroman",
+        bought: 10,
+      },
+      {
+        name: "Maroso",
+        bought: 1,
+      },
+    ],
+    lastSecond: {
+      name: "the aeroman",
+      hero: 88,
+      season: "S48",
+      secondsBeforeEnd: 24,
+    },
+  },
   playoffs: {
     S47: [
       {
@@ -1338,6 +1380,10 @@ export const WRAPPED = {
     "86": {
       name: "Rubick",
       slug: "rubick",
+    },
+    "88": {
+      name: "Nyx Assassin",
+      slug: "nyx_assassin",
     },
     "89": {
       name: "Naga Siren",

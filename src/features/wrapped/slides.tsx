@@ -1286,6 +1286,118 @@ const Teamfights = () => {
   )
 }
 
+const ITEM_CDN =
+  "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/"
+
+const MeteorHammer = () => {
+  const mh = WRAPPED.meteorHammer
+  const [art, setArt] = useState(true)
+  const bought = mh.seasons.reduce((a, s) => a + s.bought, 0)
+  const tracked = mh.seasons.filter(s => s.towerDamage !== null)
+  const tower = tracked.reduce((a, s) => a + s.towerDamage, 0)
+  const other = tracked.reduce((a, s) => a + s.otherBuildingDamage, 0)
+  const [top] = mh.buyers
+  const last = mh.lastSecond
+  return (
+    <SlideFrame
+      background="linear-gradient(170deg, #1e1b4b 0%, #581c87 40%, #9a3412 80%, #ea580c 100%)"
+      color="#fff7ed"
+      blobs={[
+        { color: "#fb923c33", size: 220, bottom: "-80px", right: "-80px" },
+        { color: "#ffffff14", size: 120, top: "60px", left: "-50px" },
+      ]}
+      className="justify-center-safe"
+    >
+      <Kicker>Meteor Hammer</Kicker>
+      <h2
+        className="wr-rise mt-2 whitespace-nowrap text-[clamp(26px,8.5vw,44px)] font-black tracking-tight"
+        style={delay(0.1)}
+      >
+        We got places to be
+      </h2>
+      <div className="wr-pop mt-5 flex items-center gap-4" style={delay(0.3)}>
+        {art && (
+          <img
+            src={`${ITEM_CDN}meteor_hammer.png`}
+            alt="Meteor Hammer"
+            draggable={false}
+            onError={() => {
+              setArt(false)
+            }}
+            className="h-[62px] w-[86px] shrink-0 rounded-lg ring-2 ring-[#fb923c] shadow-[0_0_30px_rgba(251,146,60,0.6)]"
+          />
+        )}
+        <div>
+          <p className="text-5xl font-black leading-none tabular-nums text-[#fdba74]">
+            <CountUp value={bought} ms={900} startAfter={0.3} />
+          </p>
+          <p className="text-sm font-bold">
+            bought, {String(top.bought)} of them by {top.name}
+          </p>
+        </div>
+      </div>
+      <table
+        className="wr-rise mt-6 w-full table-fixed border-collapse text-right"
+        style={delay(0.5)}
+      >
+        <thead>
+          <tr className="text-[11px] font-bold uppercase tracking-wider opacity-70">
+            <th className="pb-1 text-left font-bold">Season</th>
+            <th className="pb-1 font-bold">Bought</th>
+            <th className="w-[42%] pb-1 font-bold">Tower damage</th>
+          </tr>
+        </thead>
+        <tbody>
+          {mh.seasons.map(s => (
+            <tr key={s.label} className="border-t border-white/15">
+              <th scope="row" className="py-1.5 text-left font-bold">
+                {s.label}
+              </th>
+              <td className="py-1.5 font-black tabular-nums">
+                {String(s.bought)}
+              </td>
+              <td className="py-1.5 font-black tabular-nums">
+                {s.towerDamage === null ? (
+                  <span className="font-bold opacity-50">n/a</span>
+                ) : (
+                  s.towerDamage.toLocaleString("en-US")
+                )}
+              </td>
+            </tr>
+          ))}
+          <tr className="border-t-2 border-[#fdba74]">
+            <th scope="row" className="py-1.5 text-left font-black">
+              Total
+            </th>
+            <td className="py-1.5 text-lg font-black tabular-nums">
+              {String(bought)}
+            </td>
+            <td className="py-1.5 text-lg font-black tabular-nums text-[#fdba74]">
+              {tower.toLocaleString("en-US")}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p
+        className="wr-rise mt-5 rounded-xl bg-white/12 px-3 py-2 text-sm font-semibold leading-snug"
+        style={delay(0.75)}
+      >
+        Cutting it close: {last.name}&apos;s {hero(last.hero).name} bought one{" "}
+        {String(last.secondsBeforeEnd)} seconds before the game ended.
+      </p>
+      <p
+        className="wr-rise mt-3 text-[11px] font-semibold leading-snug text-white/60"
+        style={delay(0.9)}
+      >
+        Purchases from OpenDota&apos;s purchase logs; tower damage is Meteor
+        Hammer damage to towers in the S47–S48 replays (S46 replays were never
+        saved). Another {other.toLocaleString("en-US")} went into barracks,
+        Ancients and other buildings.
+      </p>
+    </SlideFrame>
+  )
+}
+
 const FirstPicks = () => {
   const fp = WRAPPED.firstPicks
   return (
@@ -1944,6 +2056,7 @@ export const SLIDES: {
   { label: "Camps stacked", render: () => <CampsStacked /> },
   { label: "Record book", render: () => <RecordBook /> },
   { label: "Teamfights", render: () => <Teamfights /> },
+  { label: "We got places to be", render: () => <MeteorHammer /> },
   { label: "Pubs together", render: () => <PubsTogether /> },
   { label: "First picks", render: () => <FirstPicks /> },
   { label: "Heroes contested", render: () => <Universe /> },
