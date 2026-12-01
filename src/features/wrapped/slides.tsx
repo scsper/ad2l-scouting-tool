@@ -300,7 +300,9 @@ const Bans = () => {
         className="wr-rise text-lg font-semibold text-white/80"
         style={delay(0.65)}
       >
-        banned in {String(first.bans)} of {String(bansAgainst.games)} games.
+        banned in{" "}
+        <span className="font-black text-[#ff3b3b]">{String(first.bans)}</span>{" "}
+        of {String(bansAgainst.games)} games.
       </p>
       <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2">
         {rest.map((b, i) => (
