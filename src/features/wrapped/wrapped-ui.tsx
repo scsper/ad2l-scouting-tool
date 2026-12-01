@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useState } from "react"
 import type { CSSProperties, PropsWithChildren } from "react"
 import { WRAPPED } from "./sharkhorse-wrapped-data"
 
@@ -124,8 +124,23 @@ type Blob = {
 }
 
 /**
+ * Lets each card report its colour up to the shell, which paints the browser's
+ * own bars with it (`theme-color`) so the card reads as the whole screen.
+ */
+export const TintContext = createContext<(color: string) => void>(() => {
+  // No shell (a card rendered on its own): nothing to tint.
+})
+
+const firstHex = (background: string) =>
+  /#[0-9a-fA-F]{6}\b/.exec(background)?.[0] ?? "#000000"
+
+/**
  * One full-bleed story card: a flat, loud background, a couple of slow-drifting
  * shapes behind the content, and room at the top for the progress bar.
+ *
+ * The padding adds the phone's safe-area insets, because on this page the card
+ * runs edge to edge — under the notch and the home indicator — and the content
+ * still has to clear them.
  */
 export const SlideFrame = ({
   background,
@@ -138,36 +153,44 @@ export const SlideFrame = ({
   color: string
   blobs?: Blob[]
   className?: string
-}>) => (
-  <div
-    className="absolute inset-0 overflow-hidden"
-    style={{ background, color }}
-  >
-    {blobs.map((b, i) => (
-      <div
-        key={i}
-        aria-hidden="true"
-        className="wr-float absolute"
-        style={{
-          width: b.size,
-          height: b.size,
-          top: b.top,
-          left: b.left,
-          right: b.right,
-          bottom: b.bottom,
-          background: b.color,
-          borderRadius: b.round === false ? "28%" : "9999px",
-          animationDelay: `${String(-i * 2.3)}s`,
-        }}
-      />
-    ))}
+}>) => {
+  const setTint = useContext(TintContext)
+  const tint = firstHex(background)
+  useEffect(() => {
+    setTint(tint)
+  }, [setTint, tint])
+
+  return (
     <div
-      className={`relative h-full overflow-y-auto px-7 pt-16 pb-10 flex flex-col ${className}`}
+      className="absolute inset-0 overflow-hidden"
+      style={{ background, color }}
     >
-      {children}
+      {blobs.map((b, i) => (
+        <div
+          key={i}
+          aria-hidden="true"
+          className="wr-float absolute"
+          style={{
+            width: b.size,
+            height: b.size,
+            top: b.top,
+            left: b.left,
+            right: b.right,
+            bottom: b.bottom,
+            background: b.color,
+            borderRadius: b.round === false ? "28%" : "9999px",
+            animationDelay: `${String(-i * 2.3)}s`,
+          }}
+        />
+      ))}
+      <div
+        className={`relative h-full overflow-y-auto px-7 pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))] flex flex-col ${className}`}
+      >
+        {children}
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 /** The small all-caps line that opens most slides. */
 export const Kicker = ({

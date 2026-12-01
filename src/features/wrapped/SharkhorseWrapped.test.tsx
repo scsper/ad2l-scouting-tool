@@ -1,6 +1,12 @@
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { Provider } from "react-redux"
 import { MemoryRouter, useLocation } from "react-router"
@@ -231,6 +237,64 @@ describe("SharkhorseWrapped", () => {
     // 2,053 + 15,543; S46 has no replays to measure.
     expect(row("Total")).toHaveTextContent(/11.*17,596/)
     expect(slide).toHaveTextContent("24 seconds before the game ended")
+  })
+
+  it("runs edge to edge with browser bars tinted to the card, then restores", async () => {
+    const { unmount } = renderAt("/wrapped/sharkhorse")
+    await findSlide("Sharkhorse Wrapped", 1)
+    const meta = (name: string) =>
+      document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
+
+    expect(meta("viewport")?.content).toContain("viewport-fit=cover")
+    await waitFor(() => {
+      expect(meta("theme-color")?.content).toBe("#06122b")
+    })
+    fireEvent.keyDown(window, { key: "ArrowRight" })
+    await waitFor(() => {
+      expect(meta("theme-color")?.content).toBe("#ff5ec4")
+    })
+
+    unmount()
+    expect(meta("theme-color")).toBeNull()
+    expect(meta("viewport")).toBeNull()
+  })
+
+  it("takes the whole screen on the first tap on a phone that allows it", async () => {
+    const requestFullscreen = vi.fn(() => Promise.resolve())
+    Object.defineProperty(document, "fullscreenEnabled", {
+      value: true,
+      configurable: true,
+    })
+    document.documentElement.requestFullscreen = requestFullscreen
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true })),
+    )
+    try {
+      renderAt("/wrapped/sharkhorse")
+      const cover = await findSlide("Sharkhorse Wrapped", 1)
+      expect(
+        screen.getByRole("button", { name: "Full screen" }),
+      ).toBeInTheDocument()
+
+      fireEvent.click(cover, { clientX: 300 })
+      await findSlide("Minutes played", 2)
+      fireEvent.click(screen.getByRole("region"), { clientX: 300 })
+      await findSlide("Record", 3)
+      // Once: backing out of fullscreen is not undone by the next tap.
+      expect(requestFullscreen).toHaveBeenCalledTimes(1)
+    } finally {
+      Reflect.deleteProperty(document, "fullscreenEnabled")
+      Reflect.deleteProperty(document.documentElement, "requestFullscreen")
+    }
+  })
+
+  it("offers no fullscreen where the browser has none", async () => {
+    renderAt("/wrapped/sharkhorse")
+    await findSlide("Sharkhorse Wrapped", 1)
+    expect(
+      screen.queryByRole("button", { name: "Full screen" }),
+    ).not.toBeInTheDocument()
   })
 
   it("falls back to the first card for a slide that doesn't exist", async () => {

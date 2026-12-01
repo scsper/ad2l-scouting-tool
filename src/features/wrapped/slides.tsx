@@ -953,7 +953,7 @@ const RecordBook = () => {
       background="linear-gradient(170deg, #312e81 0%, #0f0a2e 100%)"
       color="#ffffff"
       blobs={[{ color: "#c6f43222", size: 200, top: "-80px", right: "-80px" }]}
-      className="justify-center-safe [@media(max-height:720px)]:pt-12 [@media(max-height:720px)]:pb-3"
+      className="justify-center-safe [@media(max-height:720px)]:pt-[calc(3rem+env(safe-area-inset-top))] [@media(max-height:720px)]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     >
       <Kicker>Record book</Kicker>
       <h2
