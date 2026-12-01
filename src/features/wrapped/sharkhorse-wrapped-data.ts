@@ -850,6 +850,59 @@ export const WRAPPED = {
         },
       ],
     },
+    {
+      key: "wardsPlaced",
+      label: "Most wards placed",
+      value: 60,
+      holders: [
+        {
+          name: "the aeroman",
+          hero: 84,
+          kda: "0/10/30",
+          opponent: "Team Blunder",
+          season: "S46",
+          won: false,
+        },
+      ],
+    },
+    {
+      key: "wardsDewarded",
+      label: "Most wards dewarded",
+      value: 19,
+      holders: [
+        {
+          name: "the aeroman",
+          hero: 86,
+          kda: "3/9/19",
+          opponent: "Random Gaming",
+          season: "S47",
+          won: false,
+        },
+        {
+          name: "EpiPen",
+          hero: 30,
+          kda: "14/10/21",
+          opponent: "Disinformation Campaign",
+          season: "S48",
+          won: false,
+        },
+      ],
+    },
+    {
+      key: "campsStacked",
+      label: "Most camps stacked",
+      value: 32,
+      holders: [
+        {
+          name: "the aeroman",
+          hero: 131,
+          kda: "1/3/18",
+          opponent: "Get Ganked Challenger 2",
+          season: "S48",
+          won: true,
+        },
+      ],
+    },
   ],
   pubStacks: {
     firstTogether: "2022-01-09",
@@ -1274,9 +1327,17 @@ export const WRAPPED = {
       name: "Chaos Knight",
       slug: "chaos_knight",
     },
+    "84": {
+      name: "Ogre Magi",
+      slug: "ogre_magi",
+    },
     "85": {
       name: "Undying",
       slug: "undying",
+    },
+    "86": {
+      name: "Rubick",
+      slug: "rubick",
     },
     "89": {
       name: "Naga Siren",
@@ -1317,6 +1378,10 @@ export const WRAPPED = {
     "126": {
       name: "Void Spirit",
       slug: "void_spirit",
+    },
+    "131": {
+      name: "Ringmaster",
+      slug: "ringmaster",
     },
     "135": {
       name: "Dawnbreaker",

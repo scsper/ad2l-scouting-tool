@@ -953,11 +953,11 @@ const RecordBook = () => {
       background="linear-gradient(170deg, #312e81 0%, #0f0a2e 100%)"
       color="#ffffff"
       blobs={[{ color: "#c6f43222", size: 200, top: "-80px", right: "-80px" }]}
-      className="justify-center-safe"
+      className="justify-center-safe [@media(max-height:720px)]:pt-12 [@media(max-height:720px)]:pb-3"
     >
       <Kicker>Record book</Kicker>
       <h2
-        className="wr-rise mt-2 text-3xl font-black tracking-tight"
+        className="wr-rise mt-2 text-3xl [@media(max-height:720px)]:text-2xl font-black tracking-tight"
         style={delay(0.1)}
       >
         Single-game bests
@@ -968,11 +968,11 @@ const RecordBook = () => {
       >
         {leader} holds {String(count)} of the {String(RECORDS.length)}.
       </p>
-      <ol className="mt-4 flex flex-col gap-2.5 [@media(max-height:720px)]:mt-3 [@media(max-height:720px)]:gap-1.5">
+      <ol className="mt-3 flex flex-col gap-1.5 [@media(max-height:720px)]:mt-1.5 [@media(max-height:720px)]:gap-0.5">
         {RECORDS.map((r, i) => (
           <li
             key={r.key}
-            className="wr-rise flex items-center gap-3"
+            className="wr-rise flex items-center gap-2.5"
             style={delay(0.3 + i * 0.07)}
           >
             <div className="flex shrink-0 flex-col gap-0.5">
@@ -980,38 +980,38 @@ const RecordBook = () => {
                 <HeroArt
                   key={`${h.name}-${String(h.hero)}`}
                   id={h.hero}
-                  className={`w-14 rounded-md ${r.holders.length > 1 ? "h-[26px]" : "h-9"}`}
+                  className={`w-12 [@media(max-height:720px)]:w-10 rounded-md ${r.holders.length > 1 ? "h-[22px] [@media(max-height:720px)]:h-[17px]" : "h-8 [@media(max-height:720px)]:h-7"}`}
                 />
               ))}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#c6f432]">
+              <p className="text-[10px] [@media(max-height:720px)]:text-[9px] font-bold uppercase leading-3 tracking-wider text-[#c6f432]">
                 {r.label}
               </p>
               {r.holders.map(h => (
                 <div key={`${h.name}-${String(h.hero)}`}>
-                  <p className="truncate text-[13px] leading-tight">
+                  <p className="truncate text-[13px] [@media(max-height:720px)]:text-xs leading-4">
                     <span className="font-black">{h.name}</span>{" "}
                     <span className="text-white/75">{hero(h.hero).name}</span>
                   </p>
-                  <p className="truncate text-[11px] leading-tight text-white/55">
+                  <p className="truncate text-[11px] [@media(max-height:720px)]:text-[10px] leading-[13px] text-white/55">
                     {h.kda} vs {h.opponent} · {h.season}
                   </p>
                 </div>
               ))}
             </div>
-            <p className="shrink-0 text-2xl [@media(max-height:720px)]:text-xl font-black tabular-nums">
+            <p className="shrink-0 text-xl [@media(max-height:720px)]:text-lg font-black tabular-nums">
               {recordValue(r.key, r.value)}
             </p>
           </li>
         ))}
       </ol>
       <p
-        className="wr-rise mt-3 text-[11px] font-semibold text-white/60"
+        className="wr-rise mt-3 [@media(max-height:720px)]:hidden text-[11px] font-semibold leading-snug text-white/60"
         style={delay(0.95)}
       >
-        KDA is (kills + assists) ÷ deaths, with no deaths counted as one. Ties
-        show every holder.
+        KDA is (kills + assists) ÷ deaths, with no deaths counted as one.
+        Dewards are S47–S48 only (no S46 replays). Ties show every holder.
       </p>
     </SlideFrame>
   )

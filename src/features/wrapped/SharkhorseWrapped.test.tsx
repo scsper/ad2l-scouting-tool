@@ -116,13 +116,21 @@ describe("SharkhorseWrapped", () => {
     const n = SLIDES.findIndex(s => s.label === "Record book") + 1
     renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
     const slide = await findSlide("Record book", n)
-    expect(within(slide).getAllByRole("listitem")).toHaveLength(8)
+    expect(within(slide).getAllByRole("listitem")).toHaveLength(11)
     expect(within(slide).getByText("81,505")).toBeInTheDocument()
     expect(within(slide).getByText("38.0")).toBeInTheDocument()
     // 21 kills, twice: Dominus Tecum's Void Spirit and Maroso's Dawnbreaker.
     const kills = within(slide).getByText("Most kills").closest("li")
     expect(kills).toHaveTextContent("Dominus Tecum")
     expect(kills).toHaveTextContent("Maroso")
+    // The support records, including the 19-deward tie.
+    const wards = within(slide).getByText("Most wards placed").closest("li")
+    expect(wards).toHaveTextContent(/the aeroman.*Ogre Magi.*60/)
+    const dewards = within(slide).getByText("Most wards dewarded").closest("li")
+    expect(dewards).toHaveTextContent("the aeroman")
+    expect(dewards).toHaveTextContent("EpiPen")
+    const camps = within(slide).getByText("Most camps stacked").closest("li")
+    expect(camps).toHaveTextContent(/Ringmaster.*32/)
   })
 
   it("shows pubs together for 2026 and all time", async () => {
@@ -311,6 +319,7 @@ describe("sharkhorse-wrapped-data", () => {
       ...WRAPPED.heroUniverse.untouched,
       WRAPPED.firstPicks.topHero.hero,
       WRAPPED.bannedNeverPlayed.hero,
+      ...WRAPPED.records.flatMap(r => r.holders.map(h => h.hero)),
     ]
     const heroes: Record<string, unknown> = WRAPPED.heroes
     for (const id of named) expect(heroes[String(id)]).toBeDefined()
