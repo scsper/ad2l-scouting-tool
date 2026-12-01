@@ -216,6 +216,23 @@ describe("SharkhorseWrapped", () => {
     expect(et.closest("p")).toHaveTextContent("banned in 53 of 66 games.")
   })
 
+  it("counts Meteor Hammers by season with their tower damage", async () => {
+    const n = SLIDES.findIndex(s => s.label === "We got places to be") + 1
+    renderAt(`/wrapped/sharkhorse?slide=${String(n)}`)
+    const slide = await findSlide("We got places to be", n)
+    expect(
+      within(slide).getByRole("heading", { name: "We got places to be" }),
+    ).toBeInTheDocument()
+    const row = (label: string) =>
+      within(slide).getByRole("rowheader", { name: label }).closest("tr")
+    expect(row("S46")).toHaveTextContent(/2.*n\/a/)
+    expect(row("S47")).toHaveTextContent(/1.*2,053/)
+    expect(row("S48")).toHaveTextContent(/8.*15,543/)
+    // 2,053 + 15,543; S46 has no replays to measure.
+    expect(row("Total")).toHaveTextContent(/11.*17,596/)
+    expect(slide).toHaveTextContent("24 seconds before the game ended")
+  })
+
   it("falls back to the first card for a slide that doesn't exist", async () => {
     renderAt("/wrapped/sharkhorse?slide=99")
     expect(await findSlide("Sharkhorse Wrapped", 1)).toBeInTheDocument()
@@ -310,6 +327,12 @@ describe("sharkhorse-wrapped-data", () => {
     for (const p of ganks.top) expect(p.count).toBeLessThanOrEqual(p.of)
   })
 
+  it("matches Meteor Hammer buyers to purchases", () => {
+    const { seasons, buyers } = WRAPPED.meteorHammer
+    const bought = seasons.reduce((a, s) => a + s.bought, 0)
+    expect(buyers.reduce((a, b) => a + b.bought, 0)).toBe(bought)
+  })
+
   it("has art for every hero a slide names", () => {
     const named = [
       ...WRAPPED.topHeroes.map(h => h.hero),
@@ -320,6 +343,7 @@ describe("sharkhorse-wrapped-data", () => {
       WRAPPED.firstPicks.topHero.hero,
       WRAPPED.bannedNeverPlayed.hero,
       ...WRAPPED.records.flatMap(r => r.holders.map(h => h.hero)),
+      WRAPPED.meteorHammer.lastSecond.hero,
     ]
     const heroes: Record<string, unknown> = WRAPPED.heroes
     for (const id of named) expect(heroes[String(id)]).toBeDefined()
